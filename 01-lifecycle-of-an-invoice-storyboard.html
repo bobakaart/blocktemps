@@ -126,6 +126,12 @@ td.sc{font:500 12px/1.4 var(--mono);color:var(--muted);white-space:nowrap}
 .d-lbl{font:700 10.5px/1 var(--body);letter-spacing:.05em;text-transform:uppercase}
 .d-old .d-lbl{color:var(--del)} .d-new .d-lbl{color:var(--ins)}
 tr.row-new td{background:var(--ins-soft)}
+.statlink{text-decoration:none;color:var(--muted);border-color:var(--vid)}
+.statlink:hover{border-style:dashed}
+.statlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+td.qty{font:600 14px/1.4 var(--mono);text-align:center;width:44px}
+.bh .act{margin-left:auto}
+#p-images .bh h3::after{display:none}
 .tab .cnt{display:inline-block;margin-left:6px;min-width:18px;padding:1px 5px;border-radius:999px;background:var(--chg);color:#fff;font:700 11px/16px var(--body);text-align:center}
 .tab[aria-selected="true"] .cnt{background:#fff;color:var(--accent)}
 .only-changes .block:not(.chg){display:none}
@@ -162,6 +168,7 @@ ul.plain li{margin:4px 0}
     <div class="stats">
       <span class="stat"><b>~15 min</b> course length</span>
       <span class="stat"><b>1</b> narrated video</span>
+      <a class="stat statlink" href="#p-images" data-page="p-images"><b>35</b> images to make</a>
       <span class="stat"><b>5</b> custom moments</span>
       <span class="stat"><b>4</b> native interactions</span>
       <span class="stat">SMEs: <b>Erin</b> (lead) · <b>Bryan</b></span>
@@ -196,7 +203,7 @@ ul.plain li{margin:4px 0}
     <p>From the Dec 2 meeting with Erin and Bryan. Each row is one edit to make in your existing Rise course. Click a row to jump to that block, where you'll find the same change highlighted with before and after. Tick rows off as you go (the ticks are saved in this browser only).</p>
   </div>
   <div class="stack">
-    <article class="block">
+    <article class="block" id="blk-1">
       <div class="bh"><h3>Rise edit list</h3></div>
       <div class="legend" style="margin:0">
         <span class="act a-edit">Edit text</span><span class="act a-new">New block</span><span class="act a-del">Delete block</span><span class="act a-move">Move block</span><span class="act a-swap">Swap interaction / library</span><span class="act a-img">Image</span><span class="act a-rise">Rise-only fix</span><span class="act a-wait">Waiting on SME</span><span class="act a-check">Your call</span>
@@ -204,12 +211,12 @@ ul.plain li{margin:4px 0}
       <div class="tablewrap"><table class="todo">
         <thead><tr><th>Done</th><th>Where (lesson › block)</th><th>Action</th><th>What to do</th></tr></thead>
         <tbody>
-        <tr data-id="x-welcome"><td class="done-cell"><input type="checkbox" aria-label="Done: Learning outcomes › Welcome" data-done="x-welcome"></td><td><a class="jump" href="#p-outcomes" data-page="p-outcomes" data-block="x-welcome">Learning outcomes › Welcome</a></td><td><div class="acts"><span class="act a-img">IMAGE</span></div></td><td>Swap the placeholder image. It's the Customer Service <b>Basics</b> logo right now; make an <b>Advanced</b> version of it.</td></tr><tr data-id="x-banner"><td class="done-cell"><input type="checkbox" aria-label="Done: Learning outcomes › Program map" data-done="x-banner"></td><td><a class="jump" href="#p-outcomes" data-page="p-outcomes" data-block="x-banner">Learning outcomes › Program map</a></td><td><div class="acts"><span class="act a-swap">LIBRARY BLOCK</span></div></td><td>No change in Rise yet. When you build Module 2, rename two boxes in the <code>cs-you-are-here</code> library block (VS Code), then re-paste the block into every course. Course names on the map will also change once the fun course titles are set.</td></tr><tr data-id="x-story"><td class="done-cell"><input type="checkbox" aria-label="Done: Work order to invoice › Every invoice has a story" data-done="x-story"></td><td><a class="jump" href="#p-lifecycle" data-page="p-lifecycle" data-block="x-story">Work order to invoice › Every invoice has a story</a></td><td><div class="acts"><span class="act a-img">IMAGE</span></div></td><td>Text stays. Make the hero image: a <b>price tag hanging on a branch</b> (your idea from the meeting), replacing the luggage-tag idea.</td></tr><tr data-id="x-video"><td class="done-cell"><input type="checkbox" aria-label="Done: Work order to invoice › Intro video" data-done="x-video"></td><td><a class="jump" href="#p-lifecycle" data-page="p-lifecycle" data-block="x-video">Work order to invoice › Intro video</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span></div></td><td>Keep the video as a placeholder for now. The script now tells the <b>whole cycle</b>, through payment and reports (2 new scenes, marked NEW). Build the video <b>last</b>, after the Billtrust and Receipts courses. Send Erin and Bryan the script first to check the order.</td></tr><tr data-id="x-auto"><td class="done-cell"><input type="checkbox" aria-label="Done: Work order to invoice › Billing is highly automated" data-done="x-auto"></td><td><a class="jump" href="#p-lifecycle" data-page="p-lifecycle" data-block="x-auto">Work order to invoice › Billing is highly automated</a></td><td><div class="acts"><span class="act a-rise">RISE-ONLY FIX</span><span class="act a-img">IMAGE</span></div></td><td>Fix the typo in your Rise note: <b>"NBC" → "NBS."</b> For the image, use a frame from the video's flow animation.</td></tr><tr data-id="x-daily"><td class="done-cell"><input type="checkbox" aria-label="Done: My part in billing › Check Billing Review every day" data-done="x-daily"></td><td><a class="jump" href="#p-mypart" data-page="p-mypart" data-block="x-daily">My part in billing › Check Billing Review every day</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span></div></td><td>Update the heading and body text. Use <b>"NBS Billing Review"</b> (Erin confirmed the term), explain <i>why</i> work orders arrive at random times, and make the ask "at least once a day."</td></tr><tr data-id="x-process"><td class="done-cell"><input type="checkbox" aria-label="Done: My part in billing › Review and complete the work order" data-done="x-process"></td><td><a class="jump" href="#p-mypart" data-page="p-mypart" data-block="x-process">My part in billing › Review and complete the work order</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span></div></td><td>Wait for Erin's screenshots (clean + marked up, every step from the NBS main screen to <b>Complete</b>). Then add one slide per screen, with a short line of text under any step where the button isn't obvious. The last step is confirmed as <b>Complete</b> (not Save).</td></tr><tr data-id="x-reorder"><td class="done-cell"><input type="checkbox" aria-label="Done: My part in billing › Knowledge Check (drag in order)" data-done="x-reorder"></td><td><a class="jump" href="#p-mypart" data-page="p-mypart" data-block="x-reorder">My part in billing › Knowledge Check (drag in order)</a></td><td><div class="acts"><span class="act a-check">YOUR CALL</span></div></td><td>Pick which list learners drag. In the meeting you described it as putting <b>the steps they just saw</b> in order (A to C). The storyboard currently uses the <b>statuses</b>. Both are SME content, so either works.</td></tr><tr data-id="x-whoelse"><td class="done-cell"><input type="checkbox" aria-label="Done: My part in billing › Who else can complete a work order?" data-done="x-whoelse"></td><td><a class="jump" href="#p-mypart" data-page="p-mypart" data-block="x-whoelse">My part in billing › Who else can complete a work order?</a></td><td><div class="acts"><span class="act a-del">DELETE BLOCK</span></div></td><td><b>Delete this block.</b> Both SMEs want it out.</td></tr><tr data-id="x-timeline"><td class="done-cell"><input type="checkbox" aria-label="Done: After I complete › Day 0 to Day 2 timeline" data-done="x-timeline"></td><td><a class="jump" href="#p-after" data-page="p-after" data-block="x-timeline">After I complete › Day 0 to Day 2 timeline</a></td><td><div class="acts"><span class="act a-wait">WAITING ON SME</span></div></td><td>Keep the timeline. Swap in the <b>exact times</b> once Bryan confirms them. These are scheduled Oracle jobs, so they're precise, and admins notice when 6:00 becomes 6:01. Then turn the timeline into your visual of the whole flow.</td></tr><tr data-id="x-trust"><td class="done-cell"><input type="checkbox" aria-label="Done: After I complete › Trust the system" data-done="x-trust"></td><td><a class="jump" href="#p-after" data-page="p-after" data-block="x-trust">After I complete › Trust the system</a></td><td><div class="acts"><span class="act a-move">MOVE BLOCK</span><span class="act a-edit">EDIT TEXT</span></div></td><td><b>Move this block up</b> to sit right after the timeline, and <b>replace the text</b>. It now combines "trust the system" with the note about rare delays. It also names <b>Customer Service</b> as the team that alerts offices, which answers the open question about the team name.</td></tr><tr data-id="x-uk"><td class="done-cell"><input type="checkbox" aria-label="Done: After I complete › UK/IRE note (new)" data-done="x-uk"></td><td><a class="jump" href="#p-after" data-page="p-after" data-block="x-uk">After I complete › UK/IRE note (new)</a></td><td><div class="acts"><span class="act a-new">NEW BLOCK</span></div></td><td><b>Add this short note</b> after "Trust the system." This is my suggestion, so confirm the wording with Erin. It uses the Basics "UK/IRE-only content" pattern.</td></tr><tr data-id="x-kc"><td class="done-cell"><input type="checkbox" aria-label="Done: After I complete › Knowledge Check (timing)" data-done="x-kc"></td><td><a class="jump" href="#p-after" data-page="p-after" data-block="x-kc">After I complete › Knowledge Check (timing)</a></td><td><div class="acts"><span class="act a-wait">WAITING ON SME</span></div></td><td>No change now. Once Bryan confirms the exact times, make sure the answer and feedback ("around 4–4:30 PM on Day 2") match the timeline.</td></tr><tr data-id="x-coin"><td class="done-cell"><input type="checkbox" aria-label="Done: Client questions › Billing vs. Receipts (coin)" data-done="x-coin"></td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-coin">Client questions › Billing vs. Receipts (coin)</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span></div></td><td>Keep the coin as is; both SMEs loved it. <b>Add one intro line</b> above it so learners know what they're looking at. The "later in this program" line under it plugs Course 3; swap in its real title once it's set.</td></tr><tr data-id="x-billing"><td class="done-cell"><input type="checkbox" aria-label="Done: Client questions › What can I see on the Billing screen?" data-done="x-billing"></td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-billing">Client questions › What can I see on the Billing screen?</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span></div></td><td>Add a first marker for <b>how to get to a client's invoice</b>, then build the graphic from Erin's screenshots (clean + marked up). The marker labels stay <span class="tbc">TBC</span> until you see the real screen.</td></tr><tr data-id="x-open"><td class="done-cell"><input type="checkbox" aria-label="Done: Client questions › Open in NBS, but the client says they paid?" data-done="x-open"></td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-open">Client questions › Open in NBS, but the client says they paid?</a></td><td><div class="acts"><span class="act a-swap">SWAP INTERACTION</span><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span></div></td><td><b>Replace the old text block with a two-option toggle</b> and a new title. The old advice ("check Oracle first") was only right for checks. Website payments show up in Billtrust first. Screenshots for both options are coming from Erin.</td></tr><tr data-id="x-copies"><td class="done-cell"><input type="checkbox" aria-label="Done: Client questions › Copies and reprints MUST come from Oracle" data-done="x-copies"></td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-copies">Client questions › Copies and reprints MUST come from Oracle</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span></div></td><td>Change the heading to <b>"MUST,"</b> style it big and bold, and replace the text with the reason (the NBS "-0" number). Add the two screenshots from Erin.</td></tr><tr data-id="x-chat"><td class="done-cell"><input type="checkbox" aria-label="Done: Client questions › Practice client scenarios" data-done="x-chat"></td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-chat">Client questions › Practice client scenarios</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span></div></td><td>In your Rise demo, change the sender label from "Crew Leader" to the <b>client's name</b>. Consider building Call 2 in a different format (e.g., the library's <b>Choice Branch Tap</b>) so two phones don't sit back to back. Send both scenarios to Erin to check once her screenshots are in. Call 2 already matches the new "paid by check → check Oracle" rule.</td></tr><tr data-id="x-complete"><td class="done-cell"><input type="checkbox" aria-label="Done: Moving on › Course complete" data-done="x-complete"></td><td><a class="jump" href="#p-moving" data-page="p-moving" data-block="x-complete">Moving on › Course complete</a></td><td><div class="acts"><span class="act a-img">IMAGE</span></div></td><td>Text stays (Erin: "Love it"). Replace the Basics dog image with your own funny closer (see the graphic idea).</td></tr><tr data-id="x-next"><td class="done-cell"><input type="checkbox" aria-label="Done: Moving on › Next course" data-done="x-next"></td><td><a class="jump" href="#p-moving" data-page="p-moving" data-block="x-next">Moving on › Next course</a></td><td><div class="acts"><span class="act a-wait">WAITING ON SME</span></div></td><td>No change now. Swap "Billtrust" for the course's real (fun) title once it's set.</td></tr><tr data-id="x-stock"><td class="done-cell"><input type="checkbox" aria-label="Done: placeholder images" data-done="x-stock"></td><td>Whole course</td><td><div class="acts"><span class="act a-img">IMAGE</span><span class="act a-rise">RISE-ONLY FIX</span></div></td><td>Replace the Rise stock placeholder images (e.g., the calculator and notepad). Erin: "that calculator is a little ancient." The graphic ideas on each block are the replacements.</td></tr>
+        <tr data-id="x-welcome"><td class="done-cell"><input type="checkbox" aria-label="Done: Learning outcomes › Welcome" data-done="x-welcome"></td><td><a class="jump" href="#p-outcomes" data-page="p-outcomes" data-block="x-welcome">Learning outcomes › Welcome</a></td><td><div class="acts"><span class="act a-img">IMAGE</span></div></td><td>Swap the placeholder image. It's the Customer Service <b>Basics</b> logo right now; make an <b>Advanced</b> version of it.</td></tr><tr data-id="x-banner"><td class="done-cell"><input type="checkbox" aria-label="Done: Learning outcomes › Program map" data-done="x-banner"></td><td><a class="jump" href="#p-outcomes" data-page="p-outcomes" data-block="x-banner">Learning outcomes › Program map</a></td><td><div class="acts"><span class="act a-swap">LIBRARY BLOCK</span></div></td><td>No change in Rise yet. When you build Module 2, rename two boxes in the <code>cs-you-are-here</code> library block (VS Code), then re-paste the block into every course. Course names on the map will also change once the fun course titles are set.</td></tr><tr data-id="x-story"><td class="done-cell"><input type="checkbox" aria-label="Done: Work order to invoice › Every invoice has a story" data-done="x-story"></td><td><a class="jump" href="#p-lifecycle" data-page="p-lifecycle" data-block="x-story">Work order to invoice › Every invoice has a story</a></td><td><div class="acts"><span class="act a-img">IMAGE</span></div></td><td>Text stays. Make the hero image: a <b>price tag hanging on a branch</b> (your idea from the meeting), replacing the luggage-tag idea.</td></tr><tr data-id="x-video"><td class="done-cell"><input type="checkbox" aria-label="Done: Work order to invoice › Intro video" data-done="x-video"></td><td><a class="jump" href="#p-lifecycle" data-page="p-lifecycle" data-block="x-video">Work order to invoice › Intro video</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span></div></td><td>Keep the video as a placeholder for now. The script now tells the <b>whole cycle</b>, through payment and reports (2 new scenes, marked NEW). Build the video <b>last</b>, after the Billtrust and Receipts courses. Send Erin and Bryan the script first to check the order.</td></tr><tr data-id="x-auto"><td class="done-cell"><input type="checkbox" aria-label="Done: Work order to invoice › Billing is highly automated" data-done="x-auto"></td><td><a class="jump" href="#p-lifecycle" data-page="p-lifecycle" data-block="x-auto">Work order to invoice › Billing is highly automated</a></td><td><div class="acts"><span class="act a-rise">RISE-ONLY FIX</span><span class="act a-img">IMAGE</span></div></td><td>Fix the typo in your Rise note: <b>"NBC" → "NBS."</b> For the image, use a frame from the video's flow animation.</td></tr><tr data-id="x-daily"><td class="done-cell"><input type="checkbox" aria-label="Done: My part in billing › Check Billing Review every day" data-done="x-daily"></td><td><a class="jump" href="#p-mypart" data-page="p-mypart" data-block="x-daily">My part in billing › Check Billing Review every day</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span></div></td><td>Update the heading and body text. Use <b>"NBS Billing Review"</b> (Erin confirmed the term), explain <i>why</i> work orders arrive at random times, and make the ask "at least once a day."</td></tr><tr data-id="x-process"><td class="done-cell"><input type="checkbox" aria-label="Done: My part in billing › Review and complete the work order" data-done="x-process"></td><td><a class="jump" href="#p-mypart" data-page="p-mypart" data-block="x-process">My part in billing › Review and complete the work order</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span></div></td><td>Wait for Erin's screenshots (clean + marked up, every step from the NBS main screen to <b>Complete</b>). Then add one slide per screen, with a short line of text under any step where the button isn't obvious. The last step is confirmed as <b>Complete</b> (not Save).</td></tr><tr data-id="x-reorder"><td class="done-cell"><input type="checkbox" aria-label="Done: My part in billing › Knowledge Check (Myth or Fact)" data-done="x-reorder"></td><td><a class="jump" href="#p-mypart" data-page="p-mypart" data-block="x-reorder">My part in billing › Knowledge Check (Myth or Fact)</a></td><td><div class="acts"><span class="act a-swap">SWAP INTERACTION</span></div></td><td><b>Replace the drag-in-order activity</b> with a native Rise <b>Sorting</b> block, "Myth or fact?" (3 myths, 3 facts), followed by a short "Here's the scoop" recap, since Sorting has no per-card feedback. (Updated Dec 9.)</td></tr><tr data-id="x-whoelse"><td class="done-cell"><input type="checkbox" aria-label="Done: My part in billing › Who else can complete a work order?" data-done="x-whoelse"></td><td><a class="jump" href="#p-mypart" data-page="p-mypart" data-block="x-whoelse">My part in billing › Who else can complete a work order?</a></td><td><div class="acts"><span class="act a-del">DELETE BLOCK</span></div></td><td><b>Delete this block.</b> Both SMEs want it out.</td></tr><tr data-id="x-timeline"><td class="done-cell"><input type="checkbox" aria-label="Done: After I complete › Day 0 to Day 2 timeline" data-done="x-timeline"></td><td><a class="jump" href="#p-after" data-page="p-after" data-block="x-timeline">After I complete › Day 0 to Day 2 timeline</a></td><td><div class="acts"><span class="act a-wait">WAITING ON SME</span></div></td><td>Keep the timeline. Swap in the <b>exact times</b> once Bryan confirms them. These are scheduled Oracle jobs, so they're precise, and admins notice when 6:00 becomes 6:01. Then turn the timeline into your visual of the whole flow.</td></tr><tr data-id="x-trust"><td class="done-cell"><input type="checkbox" aria-label="Done: After I complete › Trust the system" data-done="x-trust"></td><td><a class="jump" href="#p-after" data-page="p-after" data-block="x-trust">After I complete › Trust the system</a></td><td><div class="acts"><span class="act a-move">MOVE BLOCK</span><span class="act a-edit">EDIT TEXT</span></div></td><td><b>Move this block up</b> to sit right after the timeline, and <b>replace the text</b>. It now combines "trust the system" with the note about rare delays. It also names <b>Customer Service</b> as the team that alerts offices, which answers the open question about the team name.</td></tr><tr data-id="x-uk"><td class="done-cell"><input type="checkbox" aria-label="Done: After I complete › UK/IRE note (new)" data-done="x-uk"></td><td><a class="jump" href="#p-after" data-page="p-after" data-block="x-uk">After I complete › UK/IRE note (new)</a></td><td><div class="acts"><span class="act a-new">NEW BLOCK</span></div></td><td><b>Add this short note</b> after "Trust the system." This is my suggestion, so confirm the wording with Erin. It uses the Basics "UK/IRE-only content" pattern.</td></tr><tr data-id="x-kc"><td class="done-cell"><input type="checkbox" aria-label="Done: After I complete › Knowledge Check (timing)" data-done="x-kc"></td><td><a class="jump" href="#p-after" data-page="p-after" data-block="x-kc">After I complete › Knowledge Check (timing)</a></td><td><div class="acts"><span class="act a-wait">WAITING ON SME</span></div></td><td>No change now. Once Bryan confirms the exact times, make sure the answer and feedback ("around 4–4:30 PM on Day 2") match the timeline.</td></tr><tr data-id="x-coin"><td class="done-cell"><input type="checkbox" aria-label="Done: Client questions › Billing vs. Receipts (coin)" data-done="x-coin"></td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-coin">Client questions › Billing vs. Receipts (coin)</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span></div></td><td>Keep the coin as is; both SMEs loved it. <b>Add one intro line</b> above it so learners know what they're looking at. The "later in this program" line under it plugs Course 3; swap in its real title once it's set.</td></tr><tr data-id="x-billing"><td class="done-cell"><input type="checkbox" aria-label="Done: Client questions › What can I see on the Billing screen?" data-done="x-billing"></td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-billing">Client questions › What can I see on the Billing screen?</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span></div></td><td>Add a first marker for <b>how to get to a client's invoice</b>, then build the graphic from Erin's screenshots (clean + marked up). The marker labels stay <span class="tbc">TBC</span> until you see the real screen.</td></tr><tr data-id="x-open"><td class="done-cell"><input type="checkbox" aria-label="Done: Client questions › Open in NBS, but the client says they paid?" data-done="x-open"></td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-open">Client questions › Open in NBS, but the client says they paid?</a></td><td><div class="acts"><span class="act a-swap">SWAP INTERACTION</span><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span></div></td><td><b>Replace the old text block with a two-option toggle</b> and a new title. The old advice ("check Oracle first") was only right for checks. Website payments show up in Billtrust first. Screenshots for both options are coming from Erin.</td></tr><tr data-id="x-copies"><td class="done-cell"><input type="checkbox" aria-label="Done: Client questions › Copies and reprints MUST come from Oracle" data-done="x-copies"></td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-copies">Client questions › Copies and reprints MUST come from Oracle</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span></div></td><td>Change the heading to <b>"MUST,"</b> style it big and bold, and replace the text with the reason (the NBS "-0" number). Add the two screenshots from Erin.</td></tr><tr data-id="x-chat"><td class="done-cell"><input type="checkbox" aria-label="Done: Client questions › Practice client scenarios" data-done="x-chat"></td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-chat">Client questions › Practice client scenarios</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span></div></td><td>In your Rise demo, change the sender label from "Crew Leader" to the <b>client's name</b>. Consider building Call 2 in a different format (e.g., the library's <b>Choice Branch Tap</b>) so two phones don't sit back to back. Send both scenarios to Erin to check once her screenshots are in. Call 2 already matches the new "paid by check → check Oracle" rule.</td></tr><tr data-id="x-complete"><td class="done-cell"><input type="checkbox" aria-label="Done: Moving on › Course complete" data-done="x-complete"></td><td><a class="jump" href="#p-moving" data-page="p-moving" data-block="x-complete">Moving on › Course complete</a></td><td><div class="acts"><span class="act a-img">IMAGE</span></div></td><td>Text stays (Erin: "Love it"). Replace the Basics dog image with your own funny closer (see the graphic idea).</td></tr><tr data-id="x-next"><td class="done-cell"><input type="checkbox" aria-label="Done: Moving on › Next course" data-done="x-next"></td><td><a class="jump" href="#p-moving" data-page="p-moving" data-block="x-next">Moving on › Next course</a></td><td><div class="acts"><span class="act a-wait">WAITING ON SME</span></div></td><td>No change now. Swap "Billtrust" for the course's real (fun) title once it's set.</td></tr><tr data-id="x-stock"><td class="done-cell"><input type="checkbox" aria-label="Done: placeholder images" data-done="x-stock"></td><td>Whole course</td><td><div class="acts"><span class="act a-img">IMAGE</span><span class="act a-rise">RISE-ONLY FIX</span></div></td><td>Replace the Rise stock placeholder images (e.g., the calculator and notepad). Erin: "that calculator is a little ancient." The graphic ideas on each block are the replacements.</td></tr>
         </tbody>
       </table></div>
     </article>
 
-    <article class="block">
+    <article class="block" id="blk-2">
       <div class="bh"><h3>Program-wide decisions from the meeting</h3></div>
       <dl class="kv">
         <dt>Who it's for</dt><dd>One program for everyone: US, Canada, and UK/Ireland. No separate country versions.</dd>
@@ -222,7 +229,7 @@ ul.plain li{margin:4px 0}
       </dl>
     </article>
 
-    <article class="block">
+    <article class="block" id="blk-3">
       <div class="bh"><h3>Dates</h3></div>
       <dl class="kv">
         <dt>Tue–Wed, Dec 8–9</dt><dd>Erin and Bryan send screenshots, the exact timing, and the Canada/UK notes.</dd>
@@ -234,7 +241,7 @@ ul.plain li{margin:4px 0}
       </dl>
     </article>
 
-    <article class="block">
+    <article class="block" id="blk-4">
       <div class="bh"><h3>Confirmed, no change needed</h3></div>
       <ul class="ok">
         <li>Learning outcomes page: "short and brief… not too much information at once" (Erin).</li>
@@ -250,6 +257,57 @@ ul.plain li{margin:4px 0}
   </div>
 </section>
 
+
+<!-- ============ IMAGE LIST ============ -->
+<section class="page" id="p-images" data-tab="Image list" data-num="35">
+  <div class="pagehead">
+    <span class="loc">Not a Rise page · your asset checklist</span>
+    <h2>Images to make: 35 for Course 1</h2>
+    <p>12 illustrations and 12 small icons you can make now, 9 graphics built from Erin's screenshots, and 2 stills pulled from the video later. Another 2 are optional. The program map, the coin, and the UK/IRE note need no image. Click a block name to jump to its graphic idea, and tick images off as you go (ticks are saved in this browser).</p>
+  </div>
+  <div class="stack">
+    <article class="block">
+      <div class="bh"><h3>Time-savers</h3></div>
+      <ul class="ok">
+        <li><b>Do the 12 icons as one batch</b> in one style (same line weight and color as the Program Map Banner icons), so they match across all 6 courses.</li>
+        <li><b>The price tag, the envelope, and the avatars repeat across courses.</b> Lock their look now and reuse them.</li>
+        <li><b>Start with the screenshots that are due today or tomorrow</b> (9 graphics), since those block your Friday first pass. The AI illustrations can be placeholders until later.</li>
+      </ul>
+    </article>
+    <article class="block">
+      <div class="bh"><h3>Illustrations to make now</h3><span class="act a-img">12 images</span></div>
+      <div class="tablewrap"><table class="todo">
+        <thead><tr><th>Done</th><th>Qty</th><th>Image</th><th>Who / source</th><th>Block</th></tr></thead>
+        <tbody><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Course thumbnail: envelope marked &quot;Invoice&quot; with a leaf in the flap (first of a 6-course series)" data-done="img-0"></td><td class="qty">1</td><td>Course thumbnail: envelope marked &quot;Invoice&quot; with a leaf in the flap (first of a 6-course series)</td><td>AI / designer</td><td><a class="jump" href="#p-card" data-page="p-card" data-block="blk-5">Course description</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Advanced program logo, adapted from the Customer Service Basics logo" data-done="img-1"></td><td class="qty">1</td><td>Advanced program logo, adapted from the Customer Service Basics logo</td><td>You (designer)</td><td><a class="jump" href="#p-outcomes" data-page="p-outcomes" data-block="x-welcome">Welcome: the program</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Hero: price tag hanging on a branch, a pruning job waiting to become an invoice" data-done="img-2"></td><td class="qty">1</td><td>Hero: price tag hanging on a branch, a pruning job waiting to become an invoice</td><td>AI</td><td><a class="jump" href="#p-lifecycle" data-page="p-lifecycle" data-block="x-story">The story starts here</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Two-panel image: empty inbox at 8:00 vs. overflowing inbox at 2:00" data-done="img-3"></td><td class="qty">1</td><td>Two-panel image: empty inbox at 8:00 vs. overflowing inbox at 2:00</td><td>AI</td><td><a class="jump" href="#p-mypart" data-page="p-mypart" data-block="blk-18">Quirky beat: same office, same day</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Hero: the invoice envelope (with the price tag) on an overnight road trip past NBS → Oracle → Print vendor → Billtrust signs" data-done="img-4"></td><td class="qty">1</td><td>Hero: the invoice envelope (with the price tag) on an overnight road trip past NBS → Oracle → Print vendor → Billtrust signs</td><td>AI</td><td><a class="jump" href="#p-after" data-page="p-after" data-block="blk-24">The invoice&#x27;s overnight road trip</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Mini calendar: Day 0 / Day 1 / Day 2, envelope arriving on Day 2 at 4–4:30 PM" data-done="img-5"></td><td class="qty">1</td><td>Mini calendar: Day 0 / Day 1 / Day 2, envelope arriving on Day 2 at 4–4:30 PM</td><td>You (simple graphic)</td><td><a class="jump" href="#p-after" data-page="p-after" data-block="blk-28">Why isn&#x27;t the invoice there yet?</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Quirky image: tower of &quot;20 years of checks&quot; next to one spotlighted invoice" data-done="img-6"></td><td class="qty">1</td><td>Quirky image: tower of &quot;20 years of checks&quot; next to one spotlighted invoice</td><td>AI</td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="blk-32">Go straight to the invoice</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Avatars: Ms. Carter, Mr. Lee, and a &quot;You&quot; LAC avatar (one style for the whole program)" data-done="img-7"></td><td class="qty">3</td><td>Avatars: Ms. Carter, Mr. Lee, and a &quot;You&quot; LAC avatar (one style for the whole program)</td><td>AI / designer</td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-chat">Practice client scenarios</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Teaser: the envelope in a mailbox, next to a crop of the Program Map Banner" data-done="img-8"></td><td class="qty">1</td><td>Teaser: the envelope in a mailbox, next to a crop of the Program Map Banner</td><td>You (composite)</td><td><a class="jump" href="#p-moving" data-page="p-moving" data-block="x-next">Next course</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Fun closer: coffee mug next to a monitor showing &quot;Billing Review (0)&quot;" data-done="img-9"></td><td class="qty">1</td><td>Fun closer: coffee mug next to a monitor showing &quot;Billing Review (0)&quot;</td><td>AI</td><td><a class="jump" href="#p-moving" data-page="p-moving" data-block="x-complete">Course complete</a></td></tr></tbody>
+      </table></div>
+    </article><article class="block">
+      <div class="bh"><h3>Small icons to make now</h3><span class="act a-img">12 images</span></div>
+      <div class="tablewrap"><table class="todo">
+        <thead><tr><th>Done</th><th>Qty</th><th>Image</th><th>Who / source</th><th>Block</th></tr></thead>
+        <tbody><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Icons: tablet (crew), laptop (Arborist Rep), desk with headset (you)" data-done="img-10"></td><td class="qty">3</td><td>Icons: tablet (crew), laptop (Arborist Rep), desk with headset (you)</td><td>Icon set</td><td><a class="jump" href="#p-lifecycle" data-page="p-lifecycle" data-block="blk-15">Before it reaches you</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Icon: envelope with a red &quot;no&quot; slash, or a NOT INVOICED stamp" data-done="img-11"></td><td class="qty">1</td><td>Icon: envelope with a red &quot;no&quot; slash, or a NOT INVOICED stamp</td><td>Icon set</td><td><a class="jump" href="#p-mypart" data-page="p-mypart" data-block="blk-20">No completion, no invoice</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Timeline icons: desk lamp · moon + clock · gear · eye (6 PM sneak peek) · mail truck · PDF · checkered flag" data-done="img-12"></td><td class="qty">7</td><td>Timeline icons: desk lamp · moon + clock · gear · eye (6 PM sneak peek) · mail truck · PDF · checkered flag</td><td>Icon set</td><td><a class="jump" href="#p-after" data-page="p-after" data-block="x-timeline">Day 0 to Day 2 timeline</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Icon: wrench + clock (maintenance) or monitor with a check mark" data-done="img-13"></td><td class="qty">1</td><td>Icon: wrench + clock (maintenance) or monitor with a check mark</td><td>Icon set</td><td><a class="jump" href="#p-after" data-page="p-after" data-block="x-trust">Trust the system</a></td></tr></tbody>
+      </table></div>
+    </article><article class="block">
+      <div class="bh"><h3>Built from Erin's screenshots</h3><span class="act a-wait">9 images</span></div>
+      <div class="tablewrap"><table class="todo">
+        <thead><tr><th>Done</th><th>Qty</th><th>Image</th><th>Who / source</th><th>Block</th></tr></thead>
+        <tbody><tr><td class="done-cell"><input type="checkbox" aria-label="Done: NBS Billing Review steps, one annotated graphic per step (count may change once Erin&#x27;s screenshots arrive)" data-done="img-14"></td><td class="qty">4</td><td>NBS Billing Review steps, one annotated graphic per step (count may change once Erin&#x27;s screenshots arrive)</td><td>Erin → you annotate</td><td><a class="jump" href="#p-mypart" data-page="p-mypart" data-block="x-process">Review and complete the work order</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Oracle Billing screen with 6 markers" data-done="img-15"></td><td class="qty">1</td><td>Oracle Billing screen with 6 markers</td><td>Erin → you annotate</td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-billing">Research an invoice in Oracle Billing</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Toggle pairs: (A) paid in Billtrust + open in NBS; (B) check in Oracle + open in NBS" data-done="img-16"></td><td class="qty">2</td><td>Toggle pairs: (A) paid in Billtrust + open in NBS; (B) check in Oracle + open in NBS</td><td>Erin → you combine</td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-open">Open in NBS, but the client says they paid?</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Oracle: pull a live copy (View Image) and reprint" data-done="img-17"></td><td class="qty">2</td><td>Oracle: pull a live copy (View Image) and reprint</td><td>Erin → you annotate</td><td><a class="jump" href="#p-questions" data-page="p-questions" data-block="x-copies">Copies come from Oracle, not NBS</a></td></tr></tbody>
+      </table></div>
+    </article><article class="block">
+      <div class="bh"><h3>Pulled from the video (later)</h3><span class="act a-move">2 images</span></div>
+      <div class="tablewrap"><table class="todo">
+        <thead><tr><th>Done</th><th>Qty</th><th>Image</th><th>Who / source</th><th>Block</th></tr></thead>
+        <tbody><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Video poster frame: the title card" data-done="img-18"></td><td class="qty">1</td><td>Video poster frame: the title card</td><td>From the video (later)</td><td><a class="jump" href="#p-lifecycle" data-page="p-lifecycle" data-block="x-video">Intro video: Lifecycle of an Invoice (~90 sec)</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Still or loop of the flow animation (NBS → Oracle → envelope → Billtrust)" data-done="img-19"></td><td class="qty">1</td><td>Still or loop of the flow animation (NBS → Oracle → envelope → Billtrust)</td><td>From the video (later)</td><td><a class="jump" href="#p-lifecycle" data-page="p-lifecycle" data-block="x-auto">Billing is highly automated</a></td></tr></tbody>
+      </table></div>
+    </article><article class="block">
+      <div class="bh"><h3>Optional</h3><span class="act a-check">2 images</span></div>
+      <div class="tablewrap"><table class="todo">
+        <thead><tr><th>Done</th><th>Qty</th><th>Image</th><th>Who / source</th><th>Block</th></tr></thead>
+        <tbody><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Phone-call icon above the timing question" data-done="img-20"></td><td class="qty">1</td><td>Phone-call icon above the timing question</td><td>Optional</td><td><a class="jump" href="#p-after" data-page="p-after" data-block="x-kc">Quick check: a timing call</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Photo of the Customer Service team" data-done="img-21"></td><td class="qty">1</td><td>Photo of the Customer Service team</td><td>Optional (ask Erin)</td><td><a class="jump" href="#p-after" data-page="p-after" data-block="x-trust">Trust the system</a></td></tr></tbody>
+      </table></div>
+    </article>
+  </div>
+</section>
+
 <!-- ============ COURSE CARD ============ -->
 <section class="page" id="p-card" data-tab="Course card" data-num="LMS">
   <div class="pagehead">
@@ -258,7 +316,7 @@ ul.plain li{margin:4px 0}
     <p>Basics-style course card and the section and lesson structure. Sections are in all caps, and lesson titles are the learner's own questions.</p>
   </div>
   <div class="stack">
-    <article class="block">
+    <article class="block" id="blk-5">
       <div class="bh"><span class="n">B1</span><h3>Course description</h3><span class="chip c-t1">Tier 1</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 Course card in Acorn Learning: the course title, a short description of what learners will do, and the course length (15 minutes, with audio).</code></pre></div></div>
@@ -280,7 +338,7 @@ Select the "Start Course" button above to begin.
 Course length: 15 minutes
 This course has audio.</code></pre></div>
     </article>
-    <article class="block">
+    <article class="block" id="blk-6">
       <div class="bh"><span class="n">B2</span><h3>Rise outline</h3><span class="chip c-t1">Tier 1</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 The course has 3 sections: Getting Started, Lifecycle of an Invoice (4 lessons, each named as a question an Admin would ask), and Moving On.</code></pre></div></div>
@@ -305,7 +363,7 @@ MOVING ON
     <h2>Getting started</h2>
   </div>
   <div class="stack">
-    <article class="block">
+    <article class="block" id="blk-7">
       <div class="bh"><span class="n">B1</span><h3>Placeholder</h3><span class="chip c-t1">Tier 1</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 Standard Getting Started lesson, the same as our other courses (navigation, interruptions, credit, time sheet).</code></pre></div></div>
@@ -345,7 +403,7 @@ client billing and payment questions quickly
 and accurately.</code></pre></div>
     </article>
 
-    <article class="block">
+    <article class="block" id="blk-9">
       <div class="bh"><span class="n">B2</span><h3>Header above the map</h3><span class="chip c-t1">Tier 1</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 Heading that introduces the program map: "The story of an invoice. Here's where this course fits." The same heading appears in every course.</code></pre></div></div>
@@ -381,7 +439,7 @@ work order becomes an invoice.
 youAreHere: "invoice"  (Work order to invoice)</code></pre></div>
     </article>
 
-    <article class="block">
+    <article class="block" id="blk-11">
       <div class="bh"><span class="n">B4</span><h3>Learning outcomes</h3><span class="chip c-t1">Tier 1</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 The 4 learning outcomes for this course.</code></pre></div></div>
@@ -443,7 +501,7 @@ becomes an invoice.</code></pre></div>
       <div class="chgbox" id="x-video-box"><div class="chg-h"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span><span class="chg-when">Changed after SME review · Dec 2</span></div><p class="chg-todo"><b>In Rise:</b> Keep the video as a placeholder for now. The script now tells the <b>whole cycle</b>, through payment and reports (2 new scenes, marked NEW). Build the video <b>last</b>, after the Billtrust and Receipts courses. Send Erin and Bryan the script first to check the order.</p><p class="chg-note">Narrator: Erin said she doesn't care to do it, and Bryan suggested someone else. Ask Erin who should record it. Voice only, no face; you edit from one long take.</p><p class="chg-src"><b>From the meeting:</b> Bob: "it will kind of give like a high level of the entire thing… once we actually finish Billtrust and the receipt side… then I have all the assets." Erin: admins "know it in pieces and maybe not the full story." Bryan: "I get questions every week. Hey, I completed this yesterday, I don't see it in Billtrust yet."</p></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 A narrated video of about 90 seconds telling the whole story at a high level: the crew finishes on site, the Arborist Rep reviews the work order, the LAC completes it, the invoice is created and mailed, the client pays (in Billtrust or another way), and the payment is recorded and shows up in reports. Voice only, over field footage and screenshots. Built last, once the Billtrust and Receipts courses are done.</code></pre></div></div>
-      <p class="why gfx"><b>Video poster frame:</b> the title card from scene 6, "Lifecycle of an Invoice," with the "INVOICE" luggage tag. Also see the Visuals column in the script.</p>
+      <p class="why gfx"><b>Video poster frame:</b> the title card from scene 8, "Lifecycle of an Invoice," with the price tag on a branch. Also see the Visuals column in the script.</p>
       <p class="why"><b>Why video:</b> admins know the cycle "in pieces" (Erin), and Bryan gets timing questions every week. One short story of the whole cycle fixes both. It picks up the "every invoice has a story" opener. Narration is about 170 words, roughly 90 seconds. <b>Narrator:</b> <span class="tbc">TBC, Erin or someone she suggests</span>. Voice only, no face; Bob edits from one long take.</p>
       <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
 From the field to the invoice
@@ -516,7 +574,7 @@ reviewing and completing the work order.
 From there, the system takes over.</code></pre></div>
     </article>
 
-    <article class="block">
+    <article class="block" id="blk-15">
       <div class="bh"><span class="n">B3</span><h3>Before it reaches you</h3><span class="chip c-t1">Tier 1</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 A 3-step list of what happens before the work order reaches the LAC: the crew completes it on the tablet, the Arborist Rep reviews it, and the LAC completes it.</code></pre></div></div>
@@ -534,7 +592,7 @@ Before it reaches you
 3. You review and complete it in NBS.</code></pre></div>
     </article>
 
-    <article class="block bridge">
+    <article class="block bridge" id="blk-16">
       <div class="bh"><span class="n">B4</span><h3>Bridge line</h3><span class="chip c-t1">Tier 1</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 One-line transition into the next lesson.</code></pre></div></div>
@@ -585,7 +643,7 @@ There are no notifications, so make sure you
 check Billing Review at least once a day.</code></pre></div>
     </article>
 
-    <article class="block">
+    <article class="block" id="blk-18">
       <div class="bh"><span class="n">B2</span><h3>Quirky beat: same office, same day</h3><span class="chip c-t1">Tier 1 · Statement</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 A short, bold callout to make the point stick: "Morning: 0 work orders. 2 PM: 15 work orders. Same office. Same day."</code></pre></div></div>
@@ -602,7 +660,7 @@ Same office. Same day.</code></pre></div>
 
     <article class="block chg" id="x-process">
       <div class="bh"><span class="n">B3</span><h3>Review and complete the work order</h3><span class="chip c-t2">Tier 2 · Process</span><span class="chip c-must">Must-know</span></div>
-      <div class="chgbox" id="x-process-box"><div class="chg-h"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span><span class="chg-when">Changed after SME review · Dec 2</span></div><p class="chg-todo"><b>In Rise:</b> Wait for Erin's screenshots (clean + marked up, every step from the NBS main screen to <b>Complete</b>). Then add one slide per screen, with a short line of text under any step where the button isn't obvious. The last step is confirmed as <b>Complete</b> (not Save).</p><p class="chg-src"><b>From the meeting:</b> Bob: "screenshots of every single step… from the main screen… to completing it, like clicking Complete." Erin: "Yes." Erin offered "just the screenshot and then a screenshot… that has an arrow so you know what to click." Bryan: "We have a dummy account we could use. Nick's account."</p></div>
+      <div class="chgbox" id="x-process-box"><div class="chg-h"><span class="act a-edit">EDIT TEXT</span><span class="act a-wait">WAITING ON SME</span><span class="chg-when">Changed after SME review · Dec 2</span></div><p class="chg-todo"><b>In Rise:</b> Wait for Erin's screenshots (clean + marked up, every step from the NBS main screen to <b>Complete</b>). Then add one slide per screen, with a short line of text under any step where the button isn't obvious. The last step is confirmed as <b>Complete</b> (not Save).</p><p class="chg-note"><b>Verify with Erin (Dec 9):</b> do admins actually edit anything in Billing Review? The brainstorm said "enter hours, equipment, and the foreman," but you think they only review the data and hit Complete. If so, step 3 becomes "Review the details" and the step count drops to 3.</p><p class="chg-src"><b>From the meeting:</b> Bob: "screenshots of every single step… from the main screen… to completing it, like clicking Complete." Erin: "Yes." Erin offered "just the screenshot and then a screenshot… that has an arrow so you know what to click." Bryan: "We have a dummy account we could use. Nick's account."</p></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 Step-by-step slides with annotated NBS screenshots of every step, from the NBS main screen to clicking Complete: how to find, review, fill in (hours, equipment, foreman), and complete a work order in Billing Review. Screenshots coming from Erin.</code></pre></div></div>
       <p class="why gfx"><b>SME screenshots (Erin):</b> for each step she sends one clean screenshot and one marked up with arrows showing what to click. You turn those into a clean graphic with one highlight box and a number badge per step, cropped to read on a phone. Source: the dummy account (Nick's) or a real work order with the client's name and address changed.</p>
@@ -633,7 +691,7 @@ to Complete.]
 Open the work order and review it.
 (Screenshot: work order detail)
 
-[Step 3 - Fill it in]
+[Step 3 - Fill it in]  [TBC with Erin: do admins edit anything, or only review?]
 Enter the hours, equipment, and the foreman.
 (Screenshot: hours/equipment/foreman fields)
 
@@ -642,7 +700,7 @@ Select Complete.
 (Screenshot: Complete button)</code></pre></div>
     </article>
 
-    <article class="block">
+    <article class="block" id="blk-20">
       <div class="bh"><span class="n">B4</span><h3>No completion, no invoice</h3><span class="chip c-t1">Tier 1 · Note</span><span class="chip c-must">Must-know</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 Highlighted note: no completion, no invoice. If the work order isn't completed, it's never invoiced.</code></pre></div></div>
@@ -657,46 +715,55 @@ it's never invoiced.</code></pre></div>
     </article>
 
     <article class="block chg" id="x-reorder">
-      <div class="bh"><span class="n">B5</span><h3>Put the statuses in order</h3><span class="chip c-t3">Tier 3 · Library</span></div>
-      <div class="chgbox" id="x-reorder-box"><div class="chg-h"><span class="act a-check">YOUR CALL</span><span class="chg-when">Changed after SME review · Dec 2</span></div><p class="chg-todo"><b>In Rise:</b> Pick which list learners drag. In the meeting you described it as putting <b>the steps they just saw</b> in order (A to C). The storyboard currently uses the <b>statuses</b>. Both are SME content, so either works.</p><div class="diff"><div class="d-new"><span class="d-lbl">After</span><pre>Option A (current): statuses
-  Work Order Review → Billing Review →
-  Completed → Pending Invoice → Invoiced
-
-Option B: the steps from the slides
-  Go to Work Orders, filter by Billing Review →
-  Open and review the work order →
-  Enter hours, equipment and foreman →
-  Select Complete</pre></div></div><p class="chg-note">If you go with B, wait for Erin's screenshots so the steps match the real screens.</p><p class="chg-src"><b>From the meeting:</b> Bob: "this will reflect the steps that we did that they just saw from point A to C. They have to drag it in order." Erin: "Oh, perfect."</p></div>
+      <div class="bh"><span class="n">B5</span><h3>Myth or Fact: Billing Review</h3><span class="chip c-t2">Tier 2 · Sorting</span><span class="chip c-must">Must-know</span></div>
+      <div class="chgbox" id="x-reorder-box"><div class="chg-h"><span class="act a-swap">SWAP INTERACTION</span><span class="chg-when">Changed Dec 9 · replaces the drag-in-order activity</span></div><p class="chg-todo"><b>In Rise:</b> <b>Delete the Reorder Steps block</b> and add a native <b>Sorting</b> block with two piles, MYTH and FACT, and the 6 cards below. Rise Sorting gives no feedback per card, so a short "Here's the scoop" text block follows it with the answers.</p><div class="diff"><div class="d-old"><span class="d-lbl">Before</span><pre>Knowledge Check (Reorder Steps)
+Drag the statuses into order:
+Work Order Review → Billing Review →
+Completed → Pending Invoice → Invoiced</pre></div><div class="d-new"><span class="d-lbl">After</span><pre>Knowledge Check (Rise Sorting)
+Myth or fact? 6 statement cards
+(3 myths, 3 facts) sorted into two piles,
+then a short "Here's the scoop" text block.</pre></div></div><p class="chg-note">The first myth (notifications) depends on Erin confirming there are none for admins.</p><p class="chg-src"><b>Why:</b> Bob, Dec 9: the drag-in-order activity "is kind of pointless." Admins only see 3 steps: find the work order in Billing Review, review it, hit Complete.</p></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
-Knowledge Check: learners drag the 5 work order statuses into the right order (Work Order Review, Billing Review, Completed, Pending Invoice, Invoiced). Not scored.</code></pre></div></div>
-      <p class="why gfx"><b>Styling:</b> make the drag tiles look like NBS status pills, using the same colors as in NBS (screenshot from Erin), so the activity looks like the real screen.</p>
-      <p class="why"><b>Why:</b> the status order is real sequence knowledge, and the library's <b>Reorder Steps</b> block (drag, with lock-on-retry) already fits. A quick, hands-on check that doesn't count toward a score. All five statuses come from the SME notes.</p>
+Knowledge Check: a quick myth-or-fact sort about NBS Billing Review. Learners drag 6 short statements into MYTH or FACT piles, then a short recap explains each one. Covers: no notifications, work orders arrive any time, check daily, and no completion, no invoice. Not scored.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none needed for the cards. Optional: a small icon above the recap (a magnifying glass or a "busted" stamp).</p>
+      <p class="why"><b>Why this block:</b> it tests the must-know points instead of click order. The statements are short enough for Rise Sorting cards, and the myths are the mistakes Erin and Bryan said admins actually make. Since Rise Sorting has no per-card feedback, the fun explanations live in the recap. <b>Source:</b> every statement comes from what the SMEs said.</p>
       <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
 Knowledge Check
 
-[Body text - Font: TBD - Size: TBD]
-Every work order moves through the same
-statuses before it becomes an invoice.
+[Tagline - Font: TBD - Size: TBD]
+Myth or fact?
 
 [Instruction - Font: TBD - Size: TBD]
-Drag the statuses into the order a work
-order moves through them.
+Drag each card into the Myth or Fact pile.
 
-[Custom HTML block - library: Reorder Steps]
+[Sorting block]
+Pile 1: MYTH
+- NBS notifies you when a new work order
+  lands in Billing Review.  [TBC with Erin]
+- Work orders show up in the morning, so one
+  early check covers the whole day.
+- Forgot to hit Complete? The system will
+  catch it.
 
-Correct order:
-1. Work Order Review
-2. Billing Review
-3. Completed
-4. Pending Invoice
-5. Invoiced
+Pile 2: FACT
+- A new work order can show up in Billing
+  Review at any time of day.
+- Checking Billing Review at least once a day
+  is part of your routine.
+- Hitting Complete is what starts the
+  invoice.
 
-Feedback (correct):
-Nice work! Oracle isn't involved until the
-work order is in Invoiced status.
+[H2 (optional) - Font: TBD - Size: TBD]
+Here's the scoop
 
-Feedback (incorrect):
-Try again.</code></pre></div>
+[Bulleted list - Font: TBD - Size: TBD]
+- No pings, no pop-ups. Billing Review won't
+  knock. You have to go look.
+- Reps sync whenever they sync: 5 AM, 2 PM,
+  or seven times before lunch.
+- So check at least once a day, every day.
+- And the system is smart, but it can't read
+  minds. No completion, no invoice.</code></pre></div>
     </article>
 
     <article class="block chg deleted" id="x-whoelse">
@@ -713,7 +780,7 @@ complete work orders too, but it's very
 rare. It's almost always you.</code></pre></div>
     </article>
 
-    <article class="block bridge">
+    <article class="block bridge" id="blk-23">
       <div class="bh"><span class="n">B7</span><h3>Bridge line</h3><span class="chip c-t1">Tier 1</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 One-line transition into the next lesson.</code></pre></div></div>
@@ -736,11 +803,11 @@ from NBS to Billtrust.</code></pre></div>
     <p>Bryan's Day 0 to Day 2 timeline, "trust the system" right under it, then the most common timing question and a quick check.</p>
   </div>
   <div class="stack">
-    <article class="block">
+    <article class="block" id="blk-24">
       <div class="bh"><span class="n">B1</span><h3>The invoice's overnight road trip</h3><span class="chip c-t1">Tier 1</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 Opener for the invoice's "overnight road trip": once the LAC completes the work order, everything else is automated.</code></pre></div></div>
-      <p class="why gfx"><b>Hero illustration (AI-generate, the course's signature image):</b> an envelope character wearing an "INVOICE" luggage tag, driving through the night under a moon past road signs reading NBS → Oracle → Print vendor → Billtrust. Same road-trip motif as Lesson 3.</p>
+      <p class="why gfx"><b>Hero illustration (AI-generate, the course's signature image):</b> an envelope character with the price tag from Lesson 3, driving through the night under a moon past road signs reading NBS → Oracle → Print vendor → Billtrust. Same road-trip motif as Lesson 3.</p>
       <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
 The invoice's overnight road trip
 
@@ -854,7 +921,7 @@ the same way for you.
 End of region-specific information</code></pre></div>
     </article>
 
-    <article class="block">
+    <article class="block" id="blk-28">
       <div class="bh"><span class="n">B5</span><h3>Why isn't the invoice there yet?</h3><span class="chip c-t1">Tier 1</span><span class="chip c-must">Must-know</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 Text answering a common question, "Why isn't the invoice there yet?" It takes an extra day.</code></pre></div></div>
@@ -908,7 +975,7 @@ takes an extra day.</code></pre></div>
     </article>
 
 
-    <article class="block bridge">
+    <article class="block bridge" id="blk-30">
       <div class="bh"><span class="n">B7</span><h3>Bridge line</h3><span class="chip c-t1">Tier 1</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 One-line transition into the next lesson.</code></pre></div></div>
@@ -985,7 +1052,7 @@ to research payments in Oracle – Receipts,
 later in this program.</code></pre></div>
     </article>
 
-    <article class="block">
+    <article class="block" id="blk-32">
       <div class="bh"><span class="n">B2</span><h3>Go straight to the invoice</h3><span class="chip c-t1">Tier 1</span></div>
       <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
 Short text with Bryan's example: when a client asks if an invoice is paid, go straight to the invoice instead of digging through years of checks.</code></pre></div></div>
@@ -1286,7 +1353,7 @@ GET CREDIT!</code></pre></div>
         </tbody>
       </table></div>
     </article>
-    <article class="block">
+    <article class="block" id="blk-40">
       <div class="bh"><h3>Footage (for the video, later)</h3></div>
       <div class="tablewrap"><table>
         <thead><tr><th>Item</th><th>Who</th></tr></thead>
@@ -1298,7 +1365,7 @@ GET CREDIT!</code></pre></div>
         </tbody>
       </table></div>
     </article>
-    <article class="block">
+    <article class="block" id="blk-41">
       <div class="bh"><h3>Open questions</h3></div>
       <div class="codewrap"><pre><code>FOR BRYAN (with Dave and Vishal)
 - Exact times for every scheduled step in the
@@ -1308,6 +1375,9 @@ GET CREDIT!</code></pre></div>
 FOR ERIN
 - Confirm admins get no notifications for new
   work orders in NBS Billing Review
+- In Billing Review, do admins edit anything
+  (hours, equipment, foreman), or only review
+  the details and hit Complete?
 - Canada Billtrust differences and UK/IRE note
   wording (for Module 2)
 - How to navigate to a client's invoice in Oracle
@@ -1364,6 +1434,7 @@ DONE AT THE DEC 2 MEETING
     if (push) { try { history.replaceState(null, '', '#' + id); } catch(e){} window.scrollTo(0,0); }
   }
   window.addEventListener('hashchange', function(){ show(location.hash.slice(1), false); });
+  document.querySelectorAll('a.statlink').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); show(a.dataset.page, true); }); });
   var tog = document.getElementById('onlyChanges');
   if (tog) tog.addEventListener('change', function(){ document.body.classList.toggle('only-changes', tog.checked); });
   document.querySelectorAll('a.jump').forEach(function(a){
