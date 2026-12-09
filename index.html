@@ -8171,9 +8171,12 @@ Built for C1 Lesson 5, "The invoice's overnight road trip".
 
   .rtt-list{grid-column:2; grid-row:1; padding:0 0 4px;}
   .rtt-day{margin:0 0 10px; font-size:__CAPTION_SIZE__; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:__COLOR_PRIMARY__; line-height:1.3;}
-  /* One line above the first day saying the weekdays are only an example. */
-  .rtt-example{display:flex; align-items:center; gap:8px; margin:0 0 14px; padding:8px 12px; border-radius:10px; background:color-mix(in srgb, __COLOR_TEXT__ 5%, #fff); font-size:__CAPTION_SIZE__; font-style:italic; line-height:1.4; color:color-mix(in srgb, __COLOR_TEXT__ 70%, #fff);}
+  /* One line under the instruction box saying the weekdays are only an
+     example. It follows the instruction box's width and alignment: the
+     gallery fills __INSTR_FOLLOW_ALIGN__ in from the CC / Left toggles. */
+  .rtt-example{display:flex; align-items:center; gap:8px; margin:0 0 16px; __INSTR_FOLLOW_ALIGN__ padding:8px 12px; border-radius:10px; background:color-mix(in srgb, __COLOR_TEXT__ 5%, #fff); font-size:__CAPTION_SIZE__; font-style:italic; line-height:1.4; color:color-mix(in srgb, __COLOR_TEXT__ 70%, #fff);}
   .rtt-example svg{width:16px; height:16px; flex-shrink:0; font-style:normal;}
+  .rtt-example[hidden]{display:none;}
   /* The example weekday after each day, quieter than the day itself. */
   .rtt-eg{font-weight:600; letter-spacing:.04em; text-transform:none; color:color-mix(in srgb, __COLOR_TEXT__ 60%, #fff);}
   .rtt-eg::before{content:"\00B7"; margin:0 .45em; color:color-mix(in srgb, __COLOR_TEXT__ 35%, #fff);}
@@ -8238,6 +8241,7 @@ Built for C1 Lesson 5, "The invoice's overnight road trip".
   }
 </style>
 <div class="rtt-note"><svg width="__INSTR_FONT_SIZE__" height="__INSTR_FONT_SIZE__" viewBox="0 0 24 24" fill="none" stroke="__COLOR_INSTRUCTION_TEXT__" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span data-t="blockInstruction"></span></div>
+<p class="rtt-example" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span></span></p>
 <div class="rtt-trip">
   <div class="rtt-road" aria-hidden="true"></div>
   <div class="rtt-trail" aria-hidden="true"></div>
@@ -8372,12 +8376,8 @@ var TEXT = {
   // Build the stops from TEXT
   var list=root.querySelector('.rtt-list');
   var stops=[];
-  if(TEXT.exampleNote){
-    var ex=document.createElement('p'); ex.className='rtt-example';
-    ex.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span></span>';
-    ex.lastChild.textContent=TEXT.exampleNote;
-    list.appendChild(ex);
-  }
+  var ex=root.querySelector('.rtt-example');
+  if(TEXT.exampleNote){ ex.lastChild.textContent=TEXT.exampleNote; ex.hidden=false; }
   TEXT.days.forEach(function(day){
     var h=document.createElement('p'); h.className='rtt-day'; h.textContent=day.day;
     if(day.example){ var eg=document.createElement('span'); eg.className='rtt-eg'; eg.textContent=day.example; h.appendChild(eg); }
@@ -11829,6 +11829,12 @@ function substitute(raw, block){
     // default - same class of bug as the note-row merge fix.
     out = out.replace(new RegExp('( {2}\\.[a-z]+-note\\{[^}]*)margin:0 0 ' + THEME.gapInstr + ';(\\})'), '$1width:fit-content;' + noteMargin + '$2');
   }
+  // Anything that should line up with the instruction box (Road Trip
+  // Timeline's example line) carries __INSTR_FOLLOW_ALIGN__: cropped and
+  // centered / left with the box when CC is on, full width when it's off.
+  out = out.replaceAll('__INSTR_FOLLOW_ALIGN__', isInstrCCOn(block)
+    ? 'width:fit-content;margin-left:' + (isInstrAlignLeftOn(block) ? '0' : 'auto') + ';margin-right:auto;'
+    : '');
 
   // Subtle "catch your eye" cue for the instruction banner, one-shot on
   // load - see instrAnimOn/instrAnimStyle's own comments on THEME for the
