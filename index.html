@@ -8139,6 +8139,371 @@ var TEXT = {
 </script>
 </template>
 
+<template id="src-cs-road-trip">
+<!--
+======================================================================
+Road Trip Timeline (Customer Service Advanced)
+v2.0 - BK
+A vertical timeline with a small pickup truck on a quiet road beside it.
+Tap "Next stop" and the truck drives to the next stop, which then
+fills in. Reaching the last stop completes the block.
+Built for C1 Lesson 5, "The invoice's overnight road trip".
+======================================================================
+-->
+
+<div class="rtt-wrap" style="font-family:__FONT_FAMILY__;max-width:__MAX_WIDTH__;margin:0 auto;background:__BLOCK_BG__;">
+<style>
+  .rtt-wrap{
+    --rtt-lane:84px; --rtt-truck:76px; --rtt-gap:clamp(10px, 2.5vw, 18px);
+    --rtt-road:#eceef1; --rtt-line:#c9cdd3;
+    color:__COLOR_TEXT__; line-height:1.5;
+  }
+  .rtt-note{display:flex;align-items:center;gap:8px;background:__COLOR_INSTRUCTION__;color:__COLOR_INSTRUCTION_TEXT__;font-weight:400;font-size:__INSTR_FONT_SIZE__;line-height:1.4;padding:__INSTR_PAD__;border-radius:10px;transition:background-color .5s ease;margin:0 0 __GAP_INSTR__;}
+  .rtt-note svg{flex-shrink:0;}
+
+  .rtt-trip{position:relative; display:grid; grid-template-columns:var(--rtt-lane) minmax(0,1fr); column-gap:var(--rtt-gap);}
+
+  /* A quiet road: a narrow light-grey strip with a faint dashed line.
+     The part already driven gets a solid line in the theme color. */
+  .rtt-road{grid-column:1; grid-row:1; justify-self:center; width:34px; margin:10px 0 0; border-radius:17px; background:var(--rtt-road); position:relative;}
+  .rtt-road::before{content:""; position:absolute; left:50%; top:16px; bottom:16px; width:2px; margin-left:-1px; background:repeating-linear-gradient(to bottom, var(--rtt-line) 0 10px, transparent 10px 20px);}
+  .rtt-trail{position:absolute; top:0; left:calc(var(--rtt-lane) / 2); width:3px; margin-left:-1.5px; height:0; border-radius:2px; background:__COLOR_PRIMARY__; opacity:.7; pointer-events:none;}
+
+  .rtt-list{grid-column:2; grid-row:1; padding:0 0 4px;}
+  .rtt-day{margin:0 0 10px; font-size:__CAPTION_SIZE__; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:__COLOR_PRIMARY__; line-height:1.3;}
+  /* One line above the first day saying the weekdays are only an example. */
+  .rtt-example{display:flex; align-items:center; gap:8px; margin:0 0 14px; padding:8px 12px; border-radius:10px; background:color-mix(in srgb, __COLOR_TEXT__ 5%, #fff); font-size:__CAPTION_SIZE__; font-style:italic; line-height:1.4; color:color-mix(in srgb, __COLOR_TEXT__ 70%, #fff);}
+  .rtt-example svg{width:16px; height:16px; flex-shrink:0; font-style:normal;}
+  /* The example weekday after each day, quieter than the day itself. */
+  .rtt-eg{font-weight:600; letter-spacing:.04em; text-transform:none; color:color-mix(in srgb, __COLOR_TEXT__ 60%, #fff);}
+  .rtt-eg::before{content:"\00B7"; margin:0 .45em; color:color-mix(in srgb, __COLOR_TEXT__ 35%, #fff);}
+  .rtt-stops{list-style:none; margin:0 0 18px; padding:0;}
+  .rtt-stops:last-child{margin-bottom:0;}
+  .rtt-stop{position:relative; display:flex; align-items:flex-start; gap:14px; margin:0 0 12px; padding:14px 16px; background:#fff; border:1.5px solid #e3e5e1; border-radius:14px; transition:background-color .35s ease, border-color .35s ease, opacity .35s ease;}
+  .rtt-stops:last-child .rtt-stop:last-child{margin-bottom:0;}
+  .rtt-stop.is-active{background:__COLOR_PRIMARY_LIGHT__; border-color:__COLOR_PRIMARY__;}
+  /* Stops the truck hasn't reached: time shows, text waits. visibility
+     (not display) so nothing below moves when it fills in. */
+  .rtt-stop.is-ahead{opacity:.5;}
+  .rtt-stop.is-ahead .rtt-text{visibility:hidden;}
+  .rtt-stop.is-arrived .rtt-text{animation:rtt-in .45s ease both;}
+  @keyframes rtt-in{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+  .rtt-ico{width:40px; height:40px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:__COLOR_PRIMARY_LIGHT__; color:__COLOR_PRIMARY__; transition:background-color .35s ease, color .35s ease;}
+  .rtt-ico svg{width:22px; height:22px; display:block;}
+  .rtt-stop.is-active .rtt-ico{background:__COLOR_PRIMARY__; color:#fff;}
+  .rtt-copy{min-width:0;}
+  /* Top line of a stop: the time badge (when there's a set time) and a
+     softer label for the part of the day. The badge is what the eye lands
+     on, so the exact time reads first. */
+  .rtt-head{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:0;}
+  .rtt-clock{display:inline-flex; align-items:center; gap:6px; padding:4px 10px 4px 8px; border-radius:8px; background:__COLOR_PRIMARY__; color:#fff; font-size:__BODY_SIZE__; font-weight:800; line-height:1.25; letter-spacing:.01em; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .rtt-clock svg{width:1em; height:1em; flex-shrink:0;}
+  .rtt-when{font-size:__CAPTION_SIZE__; font-weight:800; color:__COLOR_PRIMARY__; text-transform:uppercase; letter-spacing:.05em; line-height:1.3;}
+  /* Upcoming stops: keep the time badge readable while the rest fades. */
+  .rtt-stop.is-ahead .rtt-clock{background:color-mix(in srgb, __COLOR_PRIMARY__ 12%, #fff); color:color-mix(in srgb, __COLOR_PRIMARY__ 80%, #000);}
+  .rtt-text{margin:3px 0 0; font-size:__BODY_SIZE__; line-height:1.5;}
+  /* The button sits at the end of the current stop's text, so it stays
+     left-aligned with that text (same as Progressive Step Unlock). */
+  .rtt-btns{display:flex; flex-wrap:wrap; gap:10px; margin-top:__GAP_BTN_TOP__;}
+  .rtt-next{display:inline-flex; align-items:center; gap:8px; background:__BTN_COLOR_PRIMARY__; color:__BTN_COLOR_PRIMARY_TEXT__; border:0; padding:__BTN_PAD__; border-radius:__BTN_RADIUS__; font-size:__BTN_FONT_SIZE__; font-weight:700; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; font-family:inherit; min-height:__BTN_MIN_H__;}
+  .rtt-next svg{width:16px; height:16px; flex-shrink:0;}
+  .rtt-next:focus-visible{outline:3px solid __COLOR_PRIMARY__; outline-offset:3px;}
+  /* Marker on the road, level with the stop's icon (14px padding + half
+     the 40px icon = 34px down). The truck parks on it. */
+  .rtt-mark{position:absolute; top:28px; left:calc(-1 * var(--rtt-gap) - var(--rtt-lane) / 2 - 1.5px); width:12px; height:12px; margin-left:-6px; border-radius:50%; background:#fff; border:2px solid var(--rtt-line); transition:background-color .3s ease, border-color .3s ease;}
+  .rtt-stop.is-past .rtt-mark{background:__COLOR_PRIMARY__; border-color:__COLOR_PRIMARY__;}
+
+  /* The pickup. Moved down the lane by JS (translateY); the inner layer
+     tips slightly while it drives. */
+  .rtt-truck{position:absolute; top:0; left:calc(var(--rtt-lane) / 2); width:var(--rtt-truck); z-index:3; pointer-events:none; will-change:transform;}
+  .rtt-tilt{transition:transform .3s ease;}
+  .rtt-tilt svg{display:block; width:100%; height:auto; overflow:visible; filter:drop-shadow(0 2px 2px rgba(0,0,0,.22));}
+  .rtt-truck.is-driving .rtt-tilt{transform:rotate(5deg);}
+  .rtt-spin{transform-box:fill-box; transform-origin:center;}
+  .rtt-truck.is-driving .rtt-spin{animation:rtt-spin .45s linear infinite;}
+  @keyframes rtt-spin{to{transform:rotate(360deg);}}
+
+  .rtt-sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  @media (max-width:520px){
+    .rtt-wrap{--rtt-lane:64px; --rtt-truck:60px;}
+    .rtt-road{width:28px;}
+    .rtt-stop{gap:12px; padding:12px 14px;}
+    .rtt-ico{width:36px; height:36px;}
+    .rtt-mark{top:24px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .rtt-tilt, .rtt-truck.is-driving .rtt-tilt{transform:none; transition:none;}
+    .rtt-spin, .rtt-truck.is-driving .rtt-spin, .rtt-stop.is-arrived .rtt-text{animation:none !important;}
+  }
+</style>
+<div class="rtt-note"><svg width="__INSTR_FONT_SIZE__" height="__INSTR_FONT_SIZE__" viewBox="0 0 24 24" fill="none" stroke="__COLOR_INSTRUCTION_TEXT__" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span data-t="blockInstruction"></span></div>
+<div class="rtt-trip">
+  <div class="rtt-road" aria-hidden="true"></div>
+  <div class="rtt-trail" aria-hidden="true"></div>
+  <div class="rtt-list"></div>
+  <div class="rtt-truck" aria-hidden="true">
+    <div class="rtt-tilt">
+      <svg viewBox="0 0 120 62" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <g id="rtt-shape">
+            <!-- Bed (open at the top) and cab with a short hood -->
+            <rect x="4" y="24" width="52" height="22" rx="3"/>
+            <path d="M53 46 L53 13 Q53 9 57 9 L79 9 Q83 9 85 12 L93 24 L111 27 Q117 28 117 34 L117 42 Q117 46 113 46 Z"/>
+          </g>
+        </defs>
+        <!-- The invoice riding in the bed -->
+        <g transform="rotate(-8 30 21)">
+          <rect x="18" y="13" width="24" height="15" rx="2" fill="#fff" stroke="rgba(0,0,0,.25)" stroke-width="1"/>
+          <polyline points="18.5,14 30,22 41.5,14" fill="none" stroke="#9a9ea6" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- Body, one color (CONFIG.truckColor) -->
+        <use href="#rtt-shape" xlink:href="#rtt-shape" class="rtt-paint"/>
+        <!-- Bed rail, windows, door, handle -->
+        <rect x="4" y="23" width="52" height="3" rx="1.5" fill="rgba(0,0,0,.18)"/>
+        <path d="M58 13 L78 13 Q80 13 81 15 L87 24 L58 24 Z" fill="#d7ecf7" stroke="rgba(0,0,0,.2)" stroke-width="1"/>
+        <line x1="71" y1="13" x2="71" y2="24" stroke="rgba(0,0,0,.25)" stroke-width="1.6"/>
+        <line x1="88.5" y1="26" x2="88.5" y2="45" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/>
+        <rect x="76" y="28" width="7" height="2.2" rx="1.1" fill="rgba(0,0,0,.25)"/>
+        <!-- Lights and bumpers -->
+        <rect x="113" y="30" width="4" height="5" rx="1" fill="#fff4b8"/>
+        <rect x="4" y="27" width="3" height="6" rx="1" fill="#d94b3d"/>
+        <rect x="109" y="43" width="11" height="4" rx="2" fill="#8a9098"/>
+        <rect x="1" y="43" width="9" height="4" rx="2" fill="#8a9098"/>
+        <!-- Wheels -->
+        <circle cx="26" cy="47" r="9.5" fill="#1c1f23"/>
+        <circle cx="96" cy="47" r="9.5" fill="#1c1f23"/>
+        <g class="rtt-spin"><circle cx="26" cy="47" r="4.6" fill="#c9ccd1"/><path d="M26 43v8M22 47h8" stroke="#6b7178" stroke-width="1.5"/></g>
+        <g class="rtt-spin"><circle cx="96" cy="47" r="4.6" fill="#c9ccd1"/><path d="M96 43v8M92 47h8" stroke="#6b7178" stroke-width="1.5"/></g>
+      </svg>
+    </div>
+  </div>
+</div>
+<p class="rtt-sr" aria-live="polite"></p>
+</div>
+<script>
+// ======================================================================
+// SETTINGS
+// Pickup paint color.
+// ======================================================================
+var CONFIG = {
+  truckColor: "#F4C95D"
+};
+// ======================================================================
+// TRANSLATE HERE
+// Only change the text between the quote marks (" " or ' ') below.
+// Do not change the word before each colon (:) -- that is the label
+// the code uses to find the text, not something a learner sees.
+// Do not delete any commas , or brackets { } [ ].
+// example: a sample weekday shown after each day to make it easier to
+// follow. Leave it empty ("") to show the day only. exampleNote is the line
+// above the timeline that says the weekdays are just an example; leave it
+// empty ("") to hide it (do that if you clear the weekdays too).
+// icon: pick one of clipboard, moon, gear, eye, mail, pdf, flag.
+// when: the part of the day, shown small (for example "Evening").
+// time: the clock time, shown big in a badge. Leave it empty ("") when
+//   there's no set time. Write it as the time it's reliably there
+//   ("By 6:15 PM"), not the time the Oracle job starts: admins check at
+//   6:01 and expect to see it. ALL TIMES BELOW ARE PLACEHOLDERS until
+//   Bryan confirms them.
+// ======================================================================
+var TEXT = {
+  blockInstruction: 'Tap Next stop to follow the invoice.',
+  nextBtn: "Next stop",
+  exampleNote: "Example of work order completed on a Monday.",
+  // Read out by screen readers when the truck reaches a stop.
+  srArrived: "Stop {n} of {total}: {when} {time}. {text}",
+  days: [
+    { day: "Day 0", example: "Monday", stops: [
+      { icon: "clipboard", when: "Any time", time: "", text: "You complete the work order in NBS." }
+    ]},
+    { day: "Day 1", example: "Tuesday", stops: [
+      { icon: "moon", when: "Overnight", time: "2:00–4:00 AM", text: "Completed work orders go from NBS to Oracle." },
+      { icon: "gear", when: "During the day", time: "", text: "Oracle creates the invoice." },
+      { icon: "eye",  when: "Evening", time: "By 6:00 PM", text: "The invoice shows up back in NBS. Think of it as a sneak peek." }
+    ]},
+    { day: "Day 2", example: "Wednesday", stops: [
+      { icon: "mail", when: "Early morning", time: "", text: "Oracle batches the prior day's invoices and sends them to the print vendor. The vendor prints and mails them." },
+      { icon: "pdf",  when: "Afternoon", time: "By 2:00 PM", text: "The vendor sends the PDFs back to Oracle." },
+      { icon: "flag", when: "Afternoon", time: "By 4:30 PM", text: "Oracle sends the invoices to Billtrust. That's the last stop." }
+    ]}
+  ]
+};
+// ======================================================================
+// DO NOT EDIT BELOW THIS LINE
+// ======================================================================
+(function(){
+  var root=document.currentScript.previousElementSibling;
+  function notifyRiseHeight(){
+    var h=document.documentElement.scrollHeight;
+    if(window.parent && window.parent!==window){
+      window.parent.postMessage({type:'setHeight',height:h},'*');
+    }
+  }
+  window.addEventListener('load', notifyRiseHeight);
+  new ResizeObserver(notifyRiseHeight).observe(document.body);
+  var __bi=root.querySelector('[data-t="blockInstruction"]'); if(__bi) __bi.textContent = TEXT.blockInstruction;
+
+  var RISE_COMPLETE_ON = __RISE_COMPLETE_ON__;
+  function sendRiseCompletion(){
+    if(!RISE_COMPLETE_ON) return;
+    try{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({ type: 'complete' }, '*');
+      }
+    }catch(e){}
+  }
+
+  root.querySelector('.rtt-paint').setAttribute('fill', CONFIG.truckColor);
+
+  var S = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  var ICONS = {
+    clipboard: '<svg viewBox="0 0 24 24" '+S+'><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M9 13l2 2 4-4"/></svg>',
+    moon:      '<svg viewBox="0 0 24 24" '+S+'><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+    gear:      '<svg viewBox="0 0 24 24" '+S+'><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    eye:       '<svg viewBox="0 0 24 24" '+S+'><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    mail:      '<svg viewBox="0 0 24 24" '+S+'><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+    pdf:       '<svg viewBox="0 0 24 24" '+S+'><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
+    flag:      '<svg viewBox="0 0 24 24" '+S+'><path d="M5 21V4"/><path d="M5 4h13l-2.5 4 2.5 4H5"/></svg>'
+  };
+  var CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+
+  // Build the stops from TEXT
+  var list=root.querySelector('.rtt-list');
+  var stops=[];
+  if(TEXT.exampleNote){
+    var ex=document.createElement('p'); ex.className='rtt-example';
+    ex.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span></span>';
+    ex.lastChild.textContent=TEXT.exampleNote;
+    list.appendChild(ex);
+  }
+  TEXT.days.forEach(function(day){
+    var h=document.createElement('p'); h.className='rtt-day'; h.textContent=day.day;
+    if(day.example){ var eg=document.createElement('span'); eg.className='rtt-eg'; eg.textContent=day.example; h.appendChild(eg); }
+    list.appendChild(h);
+    var ol=document.createElement('ol'); ol.className='rtt-stops';
+    day.stops.forEach(function(s){
+      var li=document.createElement('li'); li.className='rtt-stop';
+      li.innerHTML='<span class="rtt-mark" aria-hidden="true"></span><span class="rtt-ico" aria-hidden="true">'+(ICONS[s.icon]||ICONS.clipboard)+'</span><div class="rtt-copy"><p class="rtt-head"></p><p class="rtt-text"></p></div>';
+      var head=li.querySelector('.rtt-head');
+      if(s.time){
+        var c=document.createElement('span'); c.className='rtt-clock';
+        c.innerHTML=CLOCK+'<span></span>'; c.lastChild.textContent=s.time;
+        head.appendChild(c);
+      }
+      if(s.when){ var w=document.createElement('span'); w.className='rtt-when'; w.textContent=s.when; head.appendChild(w); }
+      li.querySelector('.rtt-text').textContent=s.text;
+      ol.appendChild(li);
+      stops.push({ el:li, copy:li.querySelector('.rtt-copy'), mark:li.querySelector('.rtt-mark'), data:s, y:0 });
+    });
+    list.appendChild(ol);
+  });
+  if(!stops.length) return;
+
+  var trip=root.querySelector('.rtt-trip');
+  var truck=root.querySelector('.rtt-truck');
+  var trail=root.querySelector('.rtt-trail');
+  var road=root.querySelector('.rtt-road');
+  var live=root.querySelector('.rtt-sr');
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // One "Next stop" button, moved into whichever stop the truck is
+  // parked at. Stops stay filled in once reached, so there's no going back.
+  var row=document.createElement('div'); row.className='rtt-btns';
+  var btn=document.createElement('button'); btn.type='button'; btn.className='rtt-next';
+  btn.innerHTML='<span></span>'+ARROW;
+  btn.firstChild.textContent=TEXT.nextBtn;
+  row.appendChild(btn);
+
+  // cur = the stop the truck is at (or driving to).
+  var cur=0, pos=0, target=0, dir=1, raf=0, done=false;
+
+  function setStates(){
+    stops.forEach(function(s,i){
+      s.el.classList.toggle('is-active', i===cur);
+      s.el.classList.toggle('is-ahead', i>cur);
+      s.el.classList.toggle('is-past', i<=cur);
+    });
+    if(cur < stops.length-1) stops[cur].copy.appendChild(row);
+    else if(row.parentNode) row.parentNode.removeChild(row);
+  }
+
+  function measure(){
+    var tr=trip.getBoundingClientRect();
+    stops.forEach(function(s){ var r=s.mark.getBoundingClientRect(); s.y = r.top - tr.top + r.height/2; });
+    // The road runs from just above the first stop to just past the last.
+    road.style.height=Math.max(0, stops[stops.length-1].y - stops[0].y + 56)+'px';
+    road.style.marginTop=Math.max(0, stops[0].y - 28)+'px';
+    road.style.alignSelf='start';
+    target=stops[cur].y;
+    // While driving to a stop, keep going from where the truck is.
+    if(!pending) pos=target;
+    render(false);
+  }
+
+  function kick(){ if(!raf) raf=requestAnimationFrame(step); }
+  function step(){
+    raf=0;
+    var d=target-pos;
+    if(REDUCED || Math.abs(d)<0.6){ pos=target; }
+    else {
+      var v=d*0.09;
+      if(v>9) v=9; if(v<-9) v=-9;
+      if(Math.abs(v)<0.6) v = d>0 ? 0.6 : -0.6;
+      pos+=v; dir = d>0 ? 1 : -1;
+    }
+    var moving = pos!==target;
+    render(moving);
+    if(moving) kick(); else arrived();
+  }
+  function render(moving){
+    truck.style.transform='translate(-50%,'+(pos - truck.offsetHeight/2)+'px)';
+    truck.classList.toggle('is-driving', !!moving);
+    trail.style.top=stops[0].y+'px';
+    trail.style.height=Math.max(0, pos-stops[0].y)+'px';
+  }
+
+  var pending=false;
+  function arrived(){
+    if(!pending) return;
+    pending=false;
+    var s=stops[cur];
+    s.el.classList.add('is-arrived');
+    setStates();
+    measure();
+    live.textContent=TEXT.srArrived.replace('{n}', cur+1).replace('{total}', stops.length).replace('{when}', s.data.when||'').replace('{time}', s.data.time||'').replace('{text}', s.data.text).replace(/\s+\./,'.');
+    if(cur < stops.length-1){
+      btn.focus({ preventScroll:true });
+    } else {
+      // The button is gone at the last stop: move focus to the stop itself.
+      s.el.setAttribute('tabindex','-1'); s.el.focus({ preventScroll:true });
+    }
+    if(cur===stops.length-1 && !done){ done=true; sendRiseCompletion(); }
+  }
+
+  function go(to){
+    if(pending || to>stops.length-1 || to<=cur) return;
+    // Take the button out first so the next stop moves up into its place,
+    // then drive there. The stop fills in when the truck arrives.
+    if(row.parentNode) row.parentNode.removeChild(row);
+    stops[cur].el.classList.remove('is-active');
+    cur=to;
+    stops[cur].el.classList.add('is-active');
+    pending=true;
+    measure();
+    try{ stops[cur].el.scrollIntoView({ block:'nearest', behavior: REDUCED ? 'auto' : 'smooth' }); }catch(e){}
+    kick();
+  }
+  btn.addEventListener('click', function(){ go(cur+1); });
+
+  setStates();
+  measure();
+  new ResizeObserver(measure).observe(trip);
+})();
+</script>
+</template>
+
 <template id="src-acknowledge-signoff">
 <!--
 ======================================================================
@@ -9991,6 +10356,7 @@ const BLOCKS = [
   {id:'header-bold-corner', name:'Bold Corner Header', cat:'header', img:true, desc:'Solid color block with two triangular corner accents that pop in on load.', verified:false},
   {id:'cs-you-are-here', name:'You Are Here: Program Map Banner', cat:'cs', img:false, desc:'Customer Service Advanced course opener. A compact "Where the Money Goes" map with this course\'s box lit up and pinned. Pick the box from the dropdown on the card (or change CONFIG.youAreHere in the code) for each course.', verified:false},
   {id:'coin-sides', name:'Two-Sided Coin', cat:'cs', img:false, desc:'One coin, two faces, like the Billing and Receipts tabs. Tap to flip it; the panel below shows what the face-up side is for plus a worked example. Once both sides are seen, a summary shows they lead to the same answer.', verified:false},
+  {id:'cs-road-trip', name:'Road Trip Timeline', cat:'cs', img:false, desc:'Day-by-day timeline with a small pickup truck on a quiet road beside it. Tap Next stop and the truck drives to the next stop, which then fills in. Reaching the last stop completes the block. Built for the invoice\'s Day 0 to Day 2 trip.', verified:false},
   {id:'acknowledge-signoff', name:'Acknowledgment Sign-off', cat:'compliance', img:false, desc:'Type your name and check a box to sign a statement, with a dated confirmation. A pattern Rise has never offered natively.', verified:false},
   {id:'stat-chart', name:'Stat Comparison Chart', cat:'data', img:false, desc:'Animated horizontal bar chart comparing several data points, values count up as they scroll into view. Rise has no native charting.', verified:false},
   {id:'chat-scenario', name:'Chat Scenario Simulator', cat:'decision', img:false, desc:'Texting-style conversation that reveals on tap, ending in a reply choice with branching feedback. A different feel from Rise\'s static Scenario block.', verified:false},
@@ -10650,6 +11016,7 @@ const BLOCK_DEFAULTS = {
   'stat-chart':            { width: 520 },
   'word-unscramble':       { width: 520 },
   'coin-sides':            { width: 760 },
+  'cs-road-trip':          { width: 760 },
 };
 function blockDefault(block, key, fallback){
   const entry = BLOCK_DEFAULTS[block.id];
@@ -10973,7 +11340,7 @@ const RISE_COMPLETION_BLOCKS = new Set([
   'hotspot-id', 'scroll-timeline', 'step-accordion',
   'flip-card-grid', 'horizontal-timeline', 'card-deck', 'glossary-wall', 'glossary-cloud',
   'comparison-tabs', 'spin-wheel', 'expanding-stat', 'scratch-card',
-  'coin-sides'
+  'coin-sides', 'cs-road-trip'
 ]);
 
 // Blocks whose numbered scale can swap to theme List Icons instead of plain
