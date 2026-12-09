@@ -7572,7 +7572,14 @@ Change CONFIG.youAreHere below to light up a different area per course.
   /* Not covered in the program (Other ways to pay): shown so learners know
      it exists, but greyed out with a dashed outline and a dashed, still
      line so it reads as "a way money moves" rather than a course. */
-  .yah-map .yah-node.is-out, .yah-map.has-here .yah-node.is-out{opacity:.55; background:#f6f6f7; border:1.5px dashed #a9acb4; box-shadow:none; filter:grayscale(1);}
+  /* The grey is set with plain grey colors, not just opacity: the rise-in
+     animation ends at opacity 1 and (fill-mode both) keeps it there, which
+     overrode the old opacity:.55 and left this box looking like the rest.
+     It gets its own rise-in that ends at .6 for the same reason. */
+  .yah-map .yah-node.is-out, .yah-map.has-here .yah-node.is-out{opacity:.6; background:#eeeff1; border:1.5px dashed #9a9ea6; box-shadow:none; filter:grayscale(1);}
+  .yah-map .yah-node.is-out .yah-name, .yah-map .yah-node.is-out .yah-module, .yah-map .yah-node.is-out .yah-icon{color:#8a8e96;}
+  .yah-node.is-out.yah-in{animation-name:yah-rise-out;}
+  @keyframes yah-rise-out{from{opacity:0; transform:translateY(10px);} to{opacity:.6; transform:none;}}
   .yah-conn .base.is-out{stroke:#c4c6cc; stroke-dasharray:3 4;}
 
   .yah-pin{
