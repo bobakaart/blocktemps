@@ -8507,6 +8507,479 @@ var TEXT = {
 </script>
 </template>
 
+<template id="src-cs-actions-menu">
+<!--
+======================================================================
+Actions Menu Explorer
+v1.0 - BK
+A mock "Manage Transactions" screen with a working Actions dropdown,
+like Oracle's. Open the menu and pick an option: the screen shows what
+that option is for, plus a small example window of what it opens. Each
+option gets a tick once explored; exploring all of them completes the
+block.
+======================================================================
+-->
+
+<div class="acm-wrap" style="font-family:__FONT_FAMILY__;max-width:__MAX_WIDTH__;margin:0 auto;background:__BLOCK_BG__;padding:__BLOCK_PAD__;">
+<style>
+  .acm-note{display:flex;align-items:center;gap:8px;background:__COLOR_INSTRUCTION__;color:__COLOR_INSTRUCTION_TEXT__;font-weight:400;font-size:__INSTR_FONT_SIZE__;line-height:1.4;padding:__INSTR_PAD__;border-radius:10px;transition:background-color .5s ease;margin:0 0 __GAP_INSTR__;}
+  .acm-note svg{flex-shrink:0;}
+  /* Lights up once every option is explored (Bob's ask: an exception to
+     the "only graded blocks repurpose the banner" rule, see README). */
+  @keyframes acm-note-pop{0%{transform:scale(1);}35%{transform:scale(1.035);}100%{transform:scale(1);}}
+  .acm-note.celebrate{background:__COLOR_CORRECT__;color:__COLOR_CORRECT_LIGHT__;outline-color:__COLOR_CORRECT__;animation:acm-note-pop .4s ease;}
+  .acm{color:__COLOR_TEXT__;line-height:1.5;}
+
+  /* ---- The mock screen ---- */
+  .acm-screen{background:#fff;border:1px solid #dfe2e6;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+  .acm-bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 18px;border-bottom:1px solid #eceef1;}
+  .acm-head{min-width:0;}
+  .acm-crumb{display:block;font-size:__CAPTION_SIZE__;font-weight:600;color:#6b7078;}
+  .acm-inv{display:block;font-size:__PANEL_HEADING_SIZE__;font-weight:800;}
+  .acm-tools{position:relative;display:flex;gap:8px;margin-left:auto;}
+  /* Sentence case like the real screen's buttons (not the library's
+     uppercase action buttons): this is a copy of a UI, not a block CTA. */
+  .acm-btn{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:__BTN_COLOR_PRIMARY__;color:__BTN_COLOR_PRIMARY_TEXT__;font-family:inherit;font-size:__BODY_SIZE__;font-weight:600;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .acm-actions:focus{outline:none;}
+  .acm-actions:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px __COLOR_PRIMARY__;}
+  .acm-caret{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;transition:transform .2s ease;}
+  .acm-actions[aria-expanded="true"] .acm-caret{transform:rotate(180deg);}
+  /* Soft ring until the menu is opened the first time */
+  .acm-actions.is-hint{animation:acm-hint 1.8s ease-out infinite;}
+  @keyframes acm-hint{0%{box-shadow:0 0 0 0 color-mix(in srgb,__BTN_COLOR_PRIMARY__ 55%,transparent);}70%,100%{box-shadow:0 0 0 12px color-mix(in srgb,__BTN_COLOR_PRIMARY__ 0%,transparent);}}
+  /* Done is only there so the screen looks like the real one: not a
+     button, faded so it doesn't invite a tap. */
+  .acm-done{opacity:.4;cursor:default;pointer-events:none;}
+
+  /* ---- The dropdown ---- */
+  .acm-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:5;width:max-content;min-width:240px;max-width:calc(100vw - 40px);padding:6px 0;background:#fff;border:1px solid #cfd3d9;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.16);}
+  .acm-menu[hidden]{display:none;}
+  .acm-menu.is-open{animation:acm-drop .18s ease-out;}
+  @keyframes acm-drop{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+  .acm-item{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:46px;padding:8px 18px;border:0;background:none;font-family:inherit;font-size:__BODY_SIZE__;color:__COLOR_TEXT__;text-align:left;cursor:pointer;}
+  .acm-item:hover{background:__COLOR_PRIMARY_LIGHT__;}
+  .acm-item:focus{outline:none;}
+  .acm-item:focus-visible{background:__COLOR_PRIMARY_LIGHT__;box-shadow:inset 0 0 0 2px __COLOR_PRIMARY__;}
+  .acm-item.is-current{box-shadow:inset 3px 0 0 __COLOR_PRIMARY__;}
+  .acm-item.is-current:focus-visible{box-shadow:inset 3px 0 0 __COLOR_PRIMARY__,inset 0 0 0 2px __COLOR_PRIMARY__;}
+  .acm-menu.is-open .acm-item{animation:acm-item-in .22s ease both;animation-delay:calc(var(--i) * 35ms + 40ms);}
+  @keyframes acm-item-in{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+  /* Same check as the rest of the library: white tick in a filled circle */
+  .acm-tick{width:20px;height:20px;flex-shrink:0;border-radius:50%;background:__COLOR_PRIMARY__;display:flex;align-items:center;justify-content:center;visibility:hidden;}
+  .acm-tick svg{width:12px;height:12px;display:block;}
+  .acm-item.is-seen .acm-tick{visibility:visible;}
+
+  /* ---- Stage: every view shares one grid cell, so picking an option
+     never changes the height or moves anything below. JS also gives it a
+     min-height so the open menu always fits inside the screen. ---- */
+  .acm-stage{display:grid;padding:20px 18px;}
+  .acm-view{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .25s ease;}
+  .acm-view.is-shown{visibility:visible;opacity:1;}
+  .acm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:__BODY_SIZE__;color:#80858d;}
+  .acm-empty svg{width:34px;height:34px;color:color-mix(in srgb,__COLOR_PRIMARY__ 70%,#fff);}
+  .acm-empty.is-shown svg{animation:acm-nudge 1.6s ease-in-out infinite;}
+  @keyframes acm-nudge{0%,100%{transform:translate(0,0);}50%{transform:translate(4px,-4px);}}
+  .acm-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;}
+  .acm-title{margin:0 0 6px;font-size:__QUESTION_SIZE__;font-weight:800;line-height:1.3;}
+  .acm-desc{margin:0;font-size:__BODY_SIZE__;}
+
+  /* ---- The example window ---- */
+  .acm-win{border:1px solid #dfe2e6;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 8px 20px -10px rgba(0,0,0,.3);}
+  .acm-win-bar{display:flex;align-items:center;gap:6px;padding:7px 12px;background:color-mix(in srgb,__COLOR_PRIMARY__ 12%,#fff);font-size:__CAPTION_SIZE__;font-weight:700;color:color-mix(in srgb,__COLOR_PRIMARY__ 50%,#000);}
+  .acm-dot{width:8px;height:8px;flex-shrink:0;border-radius:50%;background:color-mix(in srgb,__COLOR_PRIMARY__ 35%,#fff);}
+  .acm-win-name{margin-left:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .acm-win-tag{margin-left:auto;padding-left:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
+  .acm-win-body{padding:12px 14px;font-size:__ROW_TEXT_SIZE__;}
+  .acm-num{font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .acm-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #e4e6ea;}
+  .acm-row.is-total{margin-top:4px;padding-top:8px;border-bottom:0;border-top:2px solid color-mix(in srgb,__COLOR_PRIMARY__ 45%,#fff);font-weight:800;}
+  .acm-row.is-total .acm-num{display:inline-block;color:color-mix(in srgb,__COLOR_PRIMARY__ 60%,#000);}
+  /* View Image: a paper invoice */
+  .acm-paper{padding:12px 14px;border:1px solid #eceef1;border-radius:4px;background:linear-gradient(#fff,#fafbfc);box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .acm-paper-title{margin:0 0 8px;font-weight:800;letter-spacing:.2em;color:color-mix(in srgb,__COLOR_PRIMARY__ 60%,#000);}
+  /* Accounting / Installments: small tables */
+  .acm-table{width:100%;border-collapse:collapse;}
+  .acm-table th{padding:0 0 6px;text-align:left;font-size:__CAPTION_SIZE__;font-weight:700;color:#6b7078;border-bottom:1px solid #e4e6ea;}
+  .acm-table td{padding:6px 0;border-bottom:1px dashed #e4e6ea;}
+  .acm-table th + th,.acm-table td + td{text-align:right;padding-left:10px;}
+  /* Transaction Activities: a small history timeline */
+  .acm-tl{position:relative;margin:0;padding:0 0 0 20px;list-style:none;}
+  .acm-tl::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:color-mix(in srgb,__COLOR_PRIMARY__ 30%,#fff);}
+  .acm-tl li{position:relative;padding:4px 0;}
+  .acm-tl li::before{content:"";position:absolute;left:-19px;top:10px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid __COLOR_PRIMARY__;}
+  .acm-tl-date{display:inline-block;min-width:54px;font-weight:700;}
+
+  /* Each view plays in when picked: the window rises, then its rows
+     follow one after another (--i is each row's place). The total lands
+     with a small pop. */
+  .acm-view.is-playing .acm-win{animation:acm-rise .4s cubic-bezier(.22,.8,.3,1) both;}
+  .acm-view.is-playing .acm-anim{animation:acm-rise .32s ease both;animation-delay:calc(var(--i) * 110ms + 180ms);}
+  .acm-view.is-playing .is-total .acm-num{animation:acm-pop .45s ease both;animation-delay:calc(var(--i) * 110ms + 260ms);}
+  @keyframes acm-rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  @keyframes acm-pop{0%{opacity:0;transform:scale(.8);}60%{opacity:1;transform:scale(1.08);}100%{opacity:1;transform:none;}}
+
+  /* ---- Progress ---- */
+  .acm-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 18px;border-top:1px solid #eceef1;}
+  .acm-pips{display:flex;gap:6px;}
+  .acm-pip{width:22px;height:6px;border-radius:3px;background:#e4e6ea;transition:background-color .3s ease;}
+  .acm-pip.is-seen{background:__COLOR_PRIMARY__;}
+  .acm-count{display:flex;align-items:center;gap:8px;min-height:20px;font-size:__CAPTION_SIZE__;font-weight:700;color:#5d626a;}
+  .acm-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+  @media (max-width:560px){
+    .acm-bar{padding:12px 14px;}
+    .acm-stage{padding:16px 14px;}
+    .acm-foot{padding:12px 14px;}
+    .acm-detail{grid-template-columns:1fr;gap:14px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .acm-note.celebrate,.acm-actions.is-hint,.acm-empty.is-shown svg,.acm-menu.is-open,.acm-menu.is-open .acm-item{animation:none;}
+    .acm-view.is-playing .acm-win,.acm-view.is-playing .acm-anim,.acm-view.is-playing .is-total .acm-num{animation:none;}
+    .acm-view,.acm-caret,.acm-pip{transition:none;}
+  }
+</style>
+<div class="acm-note">
+  <svg class="acm-note-icon-info" width="__INSTR_FONT_SIZE__" height="__INSTR_FONT_SIZE__" viewBox="0 0 24 24" fill="none" stroke="__COLOR_INSTRUCTION_TEXT__" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+  <svg class="acm-note-icon-check" style="display:none" width="__INSTR_FONT_SIZE__" height="__INSTR_FONT_SIZE__" viewBox="0 0 24 24" fill="none" stroke="__COLOR_CORRECT_LIGHT__" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="7.5,12.5 10.5,15.5 16.5,8.5"/></svg>
+  <span class="acm-note-text" data-t="blockInstruction"></span>
+</div>
+<div class="acm">
+  <div class="acm-screen">
+    <div class="acm-bar">
+      <div class="acm-head"><span class="acm-crumb" data-t="screenLabel"></span><span class="acm-inv" data-t="screenTitle"></span></div>
+      <div class="acm-tools">
+        <button type="button" class="acm-btn acm-actions is-hint" aria-haspopup="menu" aria-expanded="false" aria-controls="acm-menu"><span data-t="actionsBtn"></span><span class="acm-caret" aria-hidden="true"></span></button>
+        <span class="acm-btn acm-done" aria-hidden="true" data-t="doneBtn"></span>
+        <div class="acm-menu" id="acm-menu" role="menu" hidden></div>
+      </div>
+    </div>
+    <div class="acm-stage">
+      <div class="acm-view acm-empty is-shown">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="18" x2="18" y2="6"/><polyline points="9 6 18 6 18 15"/></svg>
+        <span data-t="emptyMsg"></span>
+      </div>
+    </div>
+    <div class="acm-foot">
+      <div class="acm-pips" aria-hidden="true"></div>
+      <span class="acm-count"><span class="acm-count-text"></span></span>
+    </div>
+  </div>
+  <div class="acm-sr" aria-live="polite"></div>
+</div>
+</div>
+<script>
+// ======================================================================
+// TRANSLATE HERE
+// Only change the text between the quote marks (" " or ' ') below.
+// Do not change the word before each colon (:) -- that is the label
+// the code uses to find the text, not something a learner sees.
+// Do not delete any commas , or brackets { } [ ].
+// ======================================================================
+var TEXT = {
+  blockInstruction: "Open the Actions menu and try each option.",
+  // The mock screen's header
+  screenLabel: "Manage Transactions",
+  screenTitle: "Invoice 100245",
+  actionsBtn: "Actions",
+  doneBtn: "Done",
+  // Shown before any option is picked
+  emptyMsg: "What each option shows will appear here.",
+  // Tag on each example window
+  exampleLabel: "Example",
+  // {n} = options explored so far, {total} = number of options
+  progress: "{n} of {total} explored",
+  // The instruction box changes to this once every option is explored
+  doneMsg: "You've reviewed all the Actions menu items!",
+  // Screen reader only: read out after an option is picked.
+  srPicked: "{label}. {desc} {progress}.",
+  // The menu options, in the same order as the real menu.
+  // kind: which example window to draw. Do not translate it.
+  //   doc = a paper invoice, sum = amounts down to a total,
+  //   table = a small table, timeline = a dated history.
+  // All the example numbers belong to the same made-up invoice.
+  actions: [
+    {
+      label: "View Image",
+      desc: "A copy of the invoice, just like the client sees it.",
+      kind: "doc",
+      title: "INVOICE",
+      rows: [["Invoice", "100245"], ["Date", "Mar 1"], ["Pruning, 3 oaks", "$1,200.00"]],
+      total: ["Amount due", "$1,200.00"]
+    },
+    {
+      label: "View Balance Details",
+      desc: "What's left to pay. Shows the original amount, plus any payments, credits, or discounts taken off.",
+      kind: "sum",
+      rows: [["Original amount", "$1,200.00"], ["Payment", "−$500.00"], ["Credit", "−$100.00"], ["Discount", "−$24.00"]],
+      total: ["Balance due", "$576.00"]
+    },
+    {
+      label: "View Accounting",
+      desc: "The behind-the-scenes accounting entries. You probably won't need this one for client questions.",
+      kind: "table",
+      head: ["Account", "Debit", "Credit"],
+      rows: [["Receivable", "1,200.00", ""], ["Revenue", "", "1,200.00"]]
+    },
+    {
+      label: "View Installments",
+      desc: "Only for invoices split into smaller payments. Shows each due date and amount.",
+      kind: "table",
+      head: ["Due date", "Amount"],
+      rows: [["Apr 1", "$400.00"], ["May 1", "$400.00"], ["Jun 1", "$400.00"]]
+    },
+    {
+      label: "View Transaction Activities",
+      desc: "The invoice's history: every payment, credit, or change, with dates.",
+      kind: "timeline",
+      rows: [["Mar 1", "Invoice created"], ["Mar 15", "Payment, $500.00"], ["Mar 20", "Credit, $100.00"], ["Mar 22", "Discount, $24.00"]]
+    }
+  ]
+};
+// ======================================================================
+// DO NOT EDIT BELOW THIS LINE
+// ======================================================================
+(function(){
+  var root=document.currentScript.previousElementSibling;
+  function notifyRiseHeight(){
+    var h=document.documentElement.scrollHeight;
+    if(window.parent && window.parent!==window){
+      window.parent.postMessage({type:'setHeight',height:h},'*');
+    }
+  }
+  window.addEventListener('load', notifyRiseHeight);
+  new ResizeObserver(notifyRiseHeight).observe(document.body);
+  var __bi=root.querySelector('[data-t="blockInstruction"]'); if(__bi) __bi.textContent = TEXT.blockInstruction;
+  root.querySelectorAll('[data-t]').forEach(function(el){
+    var key=el.getAttribute('data-t');
+    if(key!=='blockInstruction' && TEXT[key]!==undefined) el.textContent = TEXT[key];
+  });
+  var RISE_COMPLETE_ON = __RISE_COMPLETE_ON__;
+  function sendRiseCompletion(){
+    if(!RISE_COMPLETE_ON) return;
+    try{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({ type: 'complete' }, '*');
+      }
+    }catch(e){}
+  }
+
+  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="7.5,12.5 10.5,15.5 16.5,8.5"/></svg>';
+  var screen = root.querySelector('.acm-screen');
+  var bar = root.querySelector('.acm-bar');
+  var foot = root.querySelector('.acm-foot');
+  var tools = root.querySelector('.acm-tools');
+  var btn = root.querySelector('.acm-actions');
+  var menu = root.querySelector('.acm-menu');
+  var stage = root.querySelector('.acm-stage');
+  var empty = root.querySelector('.acm-empty');
+  var pipsWrap = root.querySelector('.acm-pips');
+  var countText = root.querySelector('.acm-count-text');
+  var sr = root.querySelector('.acm-sr');
+  var total = TEXT.actions.length;
+  var seen = {}, nSeen = 0, cur = -1, done = false;
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text !== undefined) e.textContent = text;
+    return e;
+  }
+  // Rows that play in one after another get .acm-anim and their place (--i)
+  function anim(e, i){ e.classList.add('acm-anim'); e.style.setProperty('--i', i); return e; }
+  function amountRow(r, i, isTotal){
+    var row = anim(el('div', 'acm-row' + (isTotal ? ' is-total' : '')), i);
+    row.appendChild(el('span', '', r[0]));
+    row.appendChild(el('span', 'acm-num', r[1]));
+    return row;
+  }
+
+  // The example window's contents, one drawing per kind
+  function drawBody(a){
+    var body = el('div', 'acm-win-body');
+    var rows = a.rows || [];
+    if(a.kind === 'doc'){
+      var paper = el('div', 'acm-paper');
+      paper.appendChild(anim(el('p', 'acm-paper-title', a.title), 0));
+      rows.forEach(function(r, i){ paper.appendChild(amountRow(r, i + 1)); });
+      if(a.total) paper.appendChild(amountRow(a.total, rows.length + 1, true));
+      body.appendChild(paper);
+    } else if(a.kind === 'sum'){
+      rows.forEach(function(r, i){ body.appendChild(amountRow(r, i)); });
+      if(a.total) body.appendChild(amountRow(a.total, rows.length, true));
+    } else if(a.kind === 'table'){
+      var t = el('table', 'acm-table');
+      var hr = anim(el('tr'), 0);
+      (a.head || []).forEach(function(h){ var th = el('th', '', h); th.setAttribute('scope', 'col'); hr.appendChild(th); });
+      var thead = el('thead'); thead.appendChild(hr); t.appendChild(thead);
+      var tb = el('tbody');
+      rows.forEach(function(r, i){
+        var tr = anim(el('tr'), i + 1);
+        r.forEach(function(c, k){ tr.appendChild(el('td', k > 0 ? 'acm-num' : '', c)); });
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      body.appendChild(t);
+    } else if(a.kind === 'timeline'){
+      var ol = el('ol', 'acm-tl');
+      rows.forEach(function(r, i){
+        var li = anim(el('li'), i);
+        li.appendChild(el('span', 'acm-tl-date', r[0]));
+        li.appendChild(document.createTextNode(' ' + r[1]));
+        ol.appendChild(li);
+      });
+      body.appendChild(ol);
+    }
+    return body;
+  }
+
+  // Build the menu items, the views and the progress pips
+  var items = [], views = [], pips = [];
+  TEXT.actions.forEach(function(a, i){
+    var it = el('button', 'acm-item');
+    it.type = 'button';
+    it.setAttribute('role', 'menuitem');
+    it.tabIndex = -1;
+    it.style.setProperty('--i', i);
+    it.appendChild(el('span', '', a.label));
+    var tick = el('span', 'acm-tick'); tick.setAttribute('aria-hidden', 'true'); tick.innerHTML = TICK;
+    it.appendChild(tick);
+    it.addEventListener('click', function(){ pick(i); });
+    menu.appendChild(it);
+    items.push(it);
+
+    var v = el('div', 'acm-view');
+    v.setAttribute('aria-hidden', 'true');
+    var d = el('div', 'acm-detail');
+    var copy = el('div');
+    copy.appendChild(el('p', 'acm-title', a.label));
+    copy.appendChild(el('p', 'acm-desc', a.desc));
+    var win = el('div', 'acm-win');
+    var wb = el('div', 'acm-win-bar');
+    for(var k = 0; k < 3; k++){ var dot = el('span', 'acm-dot'); dot.setAttribute('aria-hidden', 'true'); wb.appendChild(dot); }
+    wb.appendChild(el('span', 'acm-win-name', a.label));
+    wb.appendChild(el('span', 'acm-win-tag', TEXT.exampleLabel));
+    win.appendChild(wb);
+    win.appendChild(drawBody(a));
+    d.appendChild(copy); d.appendChild(win);
+    v.appendChild(d);
+    stage.appendChild(v);
+    views.push(v);
+
+    var p = el('span', 'acm-pip'); pipsWrap.appendChild(p); pips.push(p);
+  });
+
+  function progressText(){
+    return TEXT.progress.replace('{n}', nSeen).replace('{total}', total);
+  }
+  function updateProgress(){
+    countText.textContent = progressText();
+  }
+  // The banner lights up when every option is explored. It may have been
+  // stripped by the Instructions toggle, so every lookup is optional.
+  var note = root.querySelector('.acm-note');
+  function celebrateNote(){
+    if(!note) return;
+    root.querySelector('.acm-note-text').textContent = TEXT.doneMsg;
+    root.querySelector('.acm-note-icon-info').style.display = 'none';
+    root.querySelector('.acm-note-icon-check').style.display = 'block';
+    note.classList.remove('celebrate'); void note.offsetWidth; note.classList.add('celebrate');
+  }
+
+  // ---- Menu open / close ----
+  function isOpen(){ return !menu.hidden; }
+  function openMenu(focusIdx){
+    menu.hidden = false;
+    menu.classList.remove('is-open'); void menu.offsetWidth; menu.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+    btn.classList.remove('is-hint');
+    items[focusIdx].focus({ preventScroll:true });
+  }
+  function closeMenu(returnFocus){
+    if(!isOpen()) return;
+    menu.hidden = true;
+    menu.classList.remove('is-open');
+    btn.setAttribute('aria-expanded', 'false');
+    if(returnFocus) btn.focus({ preventScroll:true });
+  }
+  btn.addEventListener('click', function(){
+    if(isOpen()) closeMenu(true);
+    else openMenu(cur >= 0 ? cur : 0);
+  });
+  btn.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowDown'){ e.preventDefault(); openMenu(cur >= 0 ? cur : 0); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); openMenu(total - 1); }
+  });
+  menu.addEventListener('keydown', function(e){
+    var i = items.indexOf(document.activeElement);
+    if(e.key === 'ArrowDown'){ e.preventDefault(); items[(i + 1) % total].focus(); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); items[(i - 1 + total) % total].focus(); }
+    else if(e.key === 'Home'){ e.preventDefault(); items[0].focus(); }
+    else if(e.key === 'End'){ e.preventDefault(); items[total - 1].focus(); }
+    else if(e.key === 'Escape'){ e.preventDefault(); closeMenu(true); }
+    else if(e.key === 'Tab'){ closeMenu(false); }
+  });
+  // A tap anywhere else closes it, like a real menu
+  document.addEventListener('pointerdown', function(e){
+    if(isOpen() && !tools.contains(e.target)) closeMenu(false);
+  });
+
+  // ---- Picking an option ----
+  function pick(i){
+    closeMenu(true);
+    cur = i;
+    empty.classList.remove('is-shown');
+    views.forEach(function(v, k){
+      v.classList.toggle('is-shown', k === i);
+      v.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+      v.classList.remove('is-playing');
+    });
+    void views[i].offsetWidth;
+    views[i].classList.add('is-playing');
+    items.forEach(function(it, k){ it.classList.toggle('is-current', k === i); });
+    if(!seen[i]){
+      seen[i] = true; nSeen++;
+      items[i].classList.add('is-seen');
+      pips[i].classList.add('is-seen');
+    }
+    // Fully viewed: every option explored. The banner lights up with
+    // TEXT.doneMsg (Bob's call, an exception to the graded-only rule).
+    var justDone = !done && nSeen === total;
+    if(justDone) done = true;
+    updateProgress();
+    var a = TEXT.actions[i];
+    sr.textContent = '';
+    setTimeout(function(){
+      sr.textContent = TEXT.srPicked.replace('{label}', a.label).replace('{desc}', a.desc).replace('{progress}', progressText()) + (justDone ? ' ' + TEXT.doneMsg : '');
+    }, 60);
+    if(justDone){ celebrateNote(); sendRiseCompletion(); }
+    notifyRiseHeight();
+  }
+
+  // Give the stage enough height that the open menu always fits inside
+  // the screen (it overlays the stage, and anything past the block's
+  // bottom edge would be cut off in Rise).
+  var lastW = -1;
+  function fitMenu(){
+    var w = screen.offsetWidth;
+    if(w === lastW) return;
+    lastW = w;
+    var wasHidden = menu.hidden;
+    if(wasHidden){ menu.style.visibility = 'hidden'; menu.hidden = false; }
+    stage.style.minHeight = '';
+    var need = menu.getBoundingClientRect().bottom + 16 - screen.getBoundingClientRect().bottom;
+    if(need > 0) stage.style.minHeight = (stage.offsetHeight + need) + 'px';
+    if(wasHidden){ menu.hidden = true; menu.style.visibility = ''; }
+    notifyRiseHeight();
+  }
+  updateProgress();
+  fitMenu();
+  window.addEventListener('load', function(){ lastW = -1; fitMenu(); });
+  window.addEventListener('resize', fitMenu);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ lastW = -1; fitMenu(); });
+})();
+</script>
+</template>
+
 <template id="src-acknowledge-signoff">
 <!--
 ======================================================================
@@ -10360,6 +10833,7 @@ const BLOCKS = [
   {id:'cs-you-are-here', name:'You Are Here: Program Map Banner', cat:'cs', img:false, desc:'Customer Service Advanced course opener. A compact "Where the Money Goes" map with this course\'s box lit up and pinned. Pick the box from the dropdown on the card (or change CONFIG.youAreHere in the code) for each course.', verified:false},
   {id:'coin-sides', name:'Two-Sided Coin', cat:'cs', img:false, desc:'One coin, two faces, like the Billing and Receipts tabs. Tap to flip it; the panel below shows what the face-up side is for plus a worked example. Once both sides are seen, a summary shows they lead to the same answer.', verified:false},
   {id:'cs-road-trip', name:'Road Trip Timeline', cat:'cs', img:false, desc:'Day-by-day timeline with a small pickup truck on a quiet road beside it. Tap Next stop and the truck drives to the next stop, which then fills in. Reaching the last stop completes the block. Built for the invoice\'s Day 0 to Day 2 trip.', verified:false},
+  {id:'cs-actions-menu', name:'Actions Menu Explorer', cat:'cs', img:false, desc:'A mock Manage Transactions screen with a working Actions dropdown. Pick an option and the screen explains it, with a small example window of what it opens. Each option gets a tick once explored; exploring all of them completes the block.', verified:false},
   {id:'acknowledge-signoff', name:'Acknowledgment Sign-off', cat:'compliance', img:false, desc:'Type your name and check a box to sign a statement, with a dated confirmation. A pattern Rise has never offered natively.', verified:false},
   {id:'stat-chart', name:'Stat Comparison Chart', cat:'data', img:false, desc:'Animated horizontal bar chart comparing several data points, values count up as they scroll into view. Rise has no native charting.', verified:false},
   {id:'chat-scenario', name:'Chat Scenario Simulator', cat:'decision', img:false, desc:'Texting-style conversation that reveals on tap, ending in a reply choice with branching feedback. A different feel from Rise\'s static Scenario block.', verified:false},
@@ -11013,6 +11487,7 @@ const BLOCK_DEFAULTS = {
   'word-unscramble':       { width: 520 },
   'coin-sides':            { width: 760 },
   'cs-road-trip':          { width: 760 },
+  'cs-actions-menu':       { width: 760 },
 };
 function blockDefault(block, key, fallback){
   const entry = BLOCK_DEFAULTS[block.id];
@@ -11337,7 +11812,7 @@ const RISE_COMPLETION_BLOCKS = new Set([
   'hotspot-id', 'scroll-timeline', 'step-accordion',
   'flip-card-grid', 'horizontal-timeline', 'card-deck', 'glossary-wall', 'glossary-cloud',
   'comparison-tabs', 'spin-wheel', 'expanding-stat', 'scratch-card',
-  'coin-sides', 'cs-road-trip'
+  'coin-sides', 'cs-road-trip', 'cs-actions-menu'
 ]);
 
 // Blocks whose numbered scale can swap to theme List Icons instead of plain
