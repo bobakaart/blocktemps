@@ -173,7 +173,6 @@ translation instructions - open a block below to find those.
   .pv-callout{background:var(--pv-primary-light); color:var(--pv-primary); padding:8px 12px; border-radius:9px; font-weight:600;}
   .pv-matched{background:var(--pv-primary-light); border:2px solid var(--pv-primary); color:var(--pv-primary); padding:6px 12px; border-radius:10px; font-weight:700;}
   .pv-text-sample{color:var(--pv-text); font-size:13px; font-weight:600;}
-  .pv-correct-sample{background:var(--pv-correct); color:#fff; padding:6px 12px; border-radius:10px; font-weight:700;}
   .pv-wrong-sample{color:var(--pv-wrong); font-size:13px; font-weight:700;}
   .pv-note{background:var(--pv-instruction); color:var(--pv-instruction-text); padding:8px 12px; border-radius:9px; font-weight:400;}
   .pv-icon-glyph{color:var(--pv-icon-color); display:flex;}
@@ -588,15 +587,6 @@ translation instructions - open a block below to find those.
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             Tap each item&hellip;
           </span>
-        </div>
-      </div>
-      <div class="theme-color-row">
-        <div class="theme-color-main">
-          <input type="color" id="t-correct" value="#37775a" oninput="onThemeChange()">
-          <label>Correct answer color</label>
-        </div>
-        <div class="theme-color-examples">
-          <span class="pv-example pv-correct-sample" title="Correct/matched indicator (Match Pairs, Memory Match, Correct/Incorrect Sort, Multi-Select, Drag &amp; Reorder, and every other block's right-answer state)">Matched!</span>
         </div>
       </div>
       <div class="theme-color-row">
@@ -4769,7 +4759,10 @@ var TEXT = {
   srMarkWrong: "incorrect",
   srCorrect: "Correct.",
   srIncorrect: "Not quite.",
-  incorrectFeedback: "Not quite. The correct answers have been highlighted with checkmarks. Try again.",
+  incorrectFeedback: "Not quite. Try again.",
+  // Only used when the block was copied with "Reveal" on (the correct
+  // answers are highlighted after a wrong submit):
+  incorrectFeedbackReveal: "Not quite. The correct answers have been highlighted with checkmarks. Try again.",
   options: [
     {label:"Large dead branches in the canopy", correct:true},
     {label:"Fresh green growth on outer branches", correct:false},
@@ -4815,6 +4808,10 @@ var TEXT = {
   var CONFETTI_ON = __CONFETTI_ON__;
   var FEEDBACK_ON = __FEEDBACK_ON__;
   var RISE_COMPLETE_ON = __RISE_COMPLETE_ON__;
+  // Highlight the correct answers the learner missed after a wrong submit?
+  // Off by default. Their own picks are still marked right or wrong.
+  var REVEAL_ON = __REVEAL_CORRECT_ON__;
+  var WRONG_MSG = REVEAL_ON ? TEXT.incorrectFeedbackReveal : TEXT.incorrectFeedback;
   var confettiColors=[__CONFETTI_COLORS__];
   var picked = {};
 
@@ -4887,10 +4884,10 @@ var TEXT = {
       var isCorrect = TEXT.options[i].correct;
       var mark = btn.querySelector('.ms-mark');
       if(isCorrect && isPicked) mark.textContent = ', ' + TEXT.srMarkCorrect;
-      else if(isCorrect) mark.textContent = ', ' + TEXT.srMarkMissed;
+      else if(isCorrect && REVEAL_ON) mark.textContent = ', ' + TEXT.srMarkMissed;
       else if(isPicked) mark.textContent = ', ' + TEXT.srMarkWrong;
       if(isCorrect && isPicked) btn.classList.add('reveal-correct');
-      else if(isCorrect && !isPicked){ btn.classList.add('reveal-missed'); allCorrect=false; }
+      else if(isCorrect && !isPicked){ if(REVEAL_ON) btn.classList.add('reveal-missed'); allCorrect=false; }
       else if(!isCorrect && isPicked){
         btn.classList.add('reveal-wrong');
         btn.querySelector('.ms-box').innerHTML = '&#10005;';
@@ -4906,7 +4903,7 @@ var TEXT = {
         feedback.textContent = TEXT.correctFeedback;
         feedback.classList.add('correct');
       }else{
-        feedback.textContent = TEXT.incorrectFeedback;
+        feedback.textContent = WRONG_MSG;
         feedback.classList.add('wrong');
       }
       feedback.style.display='block';
@@ -4916,7 +4913,7 @@ var TEXT = {
     // Retry is only useful when something's wrong to fix - once fully
     // correct, the learner is done, so there's nothing left to reset.
     retryBtn.style.display = allCorrect ? 'none' : 'flex';
-    announce((allCorrect ? TEXT.srCorrect : TEXT.srIncorrect) + (FEEDBACK_ON ? ' ' + (allCorrect ? TEXT.correctFeedback : TEXT.incorrectFeedback) : ''));
+    announce((allCorrect ? TEXT.srCorrect : TEXT.srIncorrect) + (FEEDBACK_ON ? ' ' + (allCorrect ? TEXT.correctFeedback : WRONG_MSG) : ''));
     // Submit just hid itself -- move focus somewhere useful instead of
     // letting it fall back to the top of the page.
     if(!allCorrect) retryBtn.focus(); else { var first = optsWrap.querySelector('.ms-opt'); if(first) first.focus(); }
@@ -5023,7 +5020,10 @@ var TEXT = {
   srMarkWrong: "incorrect",
   srCorrect: "Correct.",
   srIncorrect: "Not quite.",
-  incorrectFeedback: "Not quite. The correct answer has been highlighted. Try again.",
+  incorrectFeedback: "Not quite. Try again.",
+  // Only used when the block was copied with "Reveal" on (the correct
+  // answer is highlighted after a wrong submit):
+  incorrectFeedbackReveal: "Not quite. The correct answer has been highlighted. Try again.",
   options: [
     {label:"Deep vertical crack running down the trunk", correct:true},
     {label:"Fresh green growth on outer branches", correct:false},
@@ -5068,6 +5068,9 @@ var TEXT = {
   var CONFETTI_ON = __CONFETTI_ON__;
   var FEEDBACK_ON = __FEEDBACK_ON__;
   var RISE_COMPLETE_ON = __RISE_COMPLETE_ON__;
+  // Highlight the correct answer after a wrong submit? Off by default.
+  var REVEAL_ON = __REVEAL_CORRECT_ON__;
+  var WRONG_MSG = REVEAL_ON ? TEXT.incorrectFeedbackReveal : TEXT.incorrectFeedback;
   var confettiColors=[__CONFETTI_COLORS__];
   var picked = {};
 
@@ -5143,10 +5146,10 @@ var TEXT = {
       var isCorrect = TEXT.options[i].correct;
       var mark = btn.querySelector('.sq-mark');
       if(isCorrect && isPicked) mark.textContent = ', ' + TEXT.srMarkCorrect;
-      else if(isCorrect) mark.textContent = ', ' + TEXT.srMarkMissed;
+      else if(isCorrect && REVEAL_ON) mark.textContent = ', ' + TEXT.srMarkMissed;
       else if(isPicked) mark.textContent = ', ' + TEXT.srMarkWrong;
       if(isCorrect && isPicked) btn.classList.add('reveal-correct');
-      else if(isCorrect && !isPicked){ btn.classList.add('reveal-missed'); allCorrect=false; }
+      else if(isCorrect && !isPicked){ if(REVEAL_ON) btn.classList.add('reveal-missed'); allCorrect=false; }
       else if(!isCorrect && isPicked){
         btn.classList.add('reveal-wrong');
         btn.querySelector('.sq-box').innerHTML = '&#10005;';
@@ -5162,7 +5165,7 @@ var TEXT = {
         feedback.textContent = TEXT.correctFeedback;
         feedback.classList.add('correct');
       }else{
-        feedback.textContent = TEXT.incorrectFeedback;
+        feedback.textContent = WRONG_MSG;
         feedback.classList.add('wrong');
       }
       feedback.style.display='block';
@@ -5172,7 +5175,7 @@ var TEXT = {
     // Retry is only useful when something's wrong to fix - once fully
     // correct, the learner is done, so there's nothing left to reset.
     retryBtn.style.display = allCorrect ? 'none' : 'flex';
-    announce((allCorrect ? TEXT.srCorrect : TEXT.srIncorrect) + (FEEDBACK_ON ? ' ' + (allCorrect ? TEXT.correctFeedback : TEXT.incorrectFeedback) : ''));
+    announce((allCorrect ? TEXT.srCorrect : TEXT.srIncorrect) + (FEEDBACK_ON ? ' ' + (allCorrect ? TEXT.correctFeedback : WRONG_MSG) : ''));
     // Submit just hid itself -- move focus somewhere useful instead of
     // letting it fall back to the top of the page.
     if(!allCorrect) retryBtn.focus(); else { var first = optsWrap.querySelector('.sq-opt'); if(first) first.focus(); }
@@ -10432,24 +10435,17 @@ let THEME = {
   // too for the same reason colorCorrectLight does. Deliberately subtle  - 
   // a feedback panel's backdrop, not a bold error block.
   colorWrongLight: "#fbeae7",
-  // The "correct/matched/right answer" indicator color - the green flash,
-  // fill, border, or checkmark that confirms a right pick, a matched
-  // pair, or a fully-correct state, across every block that has one.
-  // Defaults to the same Bartlett forest green as colorPrimary (a no-op
-  // for the default look), but is its own independent token - same
-  // reasoning as colorWrong: independent of the color preset rather than
-  // derived from Primary, so switching to a preset with a different brand
-  // accent (Harbor's navy, Signal's maroon, ...) doesn't also turn every
-  // "correct" indicator that color. Right/wrong feedback colors are a
-  // fixed semantic signal, not a brand accent.
+  // The "correct/matched/right answer" indicator color: the flash, fill,
+  // border, or checkmark that confirms a right pick, a matched pair, or a
+  // fully-correct state (including the instruction banner's celebrate
+  // state), across every block that has one. Always equal to colorPrimary:
+  // onThemeChange() copies it over on every change, so a navy or maroon
+  // preset gets navy or maroon right-answer states, not a stray green.
+  // Red (colorWrong) stays a fixed signal.
   colorCorrect: "#37775a",
-  // Literal default matching colorPrimaryLight's own default (colorCorrect
-  // starts out matching colorPrimary, so their light tints should match
-  // too) -- onThemeChange() overwrites this with a live lightenHex() of
-  // whatever colorCorrect actually is the moment the page finishes
-  // loading and on every change after, but a real value has to exist here
-  // too so a page load that renders before that first run doesn't
-  // substitute the literal string "undefined" into __COLOR_CORRECT_LIGHT__.
+  // Light tint of colorCorrect. onThemeChange() overwrites this with a live
+  // lightenHex(), but a real value has to exist here so a render before
+  // that first run doesn't put "undefined" into __COLOR_CORRECT_LIGHT__.
   colorCorrectLight: "#e8f2ec",
   h1Size: "24px", // in-content result/outcome numbers (risk-slider outcome, sentiment comparison value) -- NOT header titles, see headerTitleSize
   heroNumberSize: "52px", // Animated Counter's giant stat number -- its own role, not h1Size: h1Size is deliberately modest (in-content outcome numbers you read alongside other text), this is the block's entire visual focus
@@ -11097,6 +11093,7 @@ function isBgOnFor(block){
 }
 let confettiOn = {};     // block.id -> boolean, default TRUE (missing key = on) - only read for CONFETTI_BLOCKS
 let feedbackOn = {};     // block.id -> boolean, default TRUE (missing key = on) - only read for FEEDBACK_TOGGLE_BLOCKS
+let revealCorrectOn = {}; // block.id -> boolean ("Reveal" toggle), default FALSE (missing key = off) - only read for REVEAL_CORRECT_BLOCKS
 let revisitMode = {};    // block.id -> boolean ("Revisit Mode" toggle), default FALSE (missing key = off) - only read for REVISIT_MODE_BLOCKS
 let riseCompleteOn = {}; // block.id -> boolean ("Rise Complete" toggle), default from defaultRiseComplete() - only read for RISE_COMPLETION_BLOCKS
 // Same "block-specific default, else the toggle's own file-wide default"
@@ -11495,6 +11492,12 @@ const FEEDBACK_TOGGLE_BLOCKS = new Set([
   'word-unscramble', 'tap-sequence'
 ]);
 
+// Multiple choice blocks with a "Reveal" toggle: after a wrong submit,
+// highlight the correct answer(s) the learner missed. Off by default
+// (missing key = off). Drives the __REVEAL_CORRECT_ON__ flag baked into
+// copied code, which also picks which wrong-answer feedback line is shown.
+const REVEAL_CORRECT_BLOCKS = new Set(['single-choice-check', 'multi-select-check']);
+
 // Blocks whose own root wrapper contains __BLOCK_SHADOW__/__BLOCK_RADIUS__ tokens
 // on their main "card" surface, and that surface's authored default value.
 // Only these blocks are affected by the 3D/Square toggles - the rest have no
@@ -11740,6 +11743,7 @@ function substitute(raw, block){
     .replaceAll('__PANEL_BG__', panelBg)
     .replaceAll('__CONFETTI_ON__', confettiOn[block.id] === false ? 'false' : 'true')
     .replaceAll('__FEEDBACK_ON__', feedbackOn[block.id] === false ? 'false' : 'true')
+    .replaceAll('__REVEAL_CORRECT_ON__', revealCorrectOn[block.id] ? 'true' : 'false')
     .replaceAll('__CONFETTI_COLORS__', THEME.confettiColors.map(c=>"'"+c+"'").join(','))
     .replaceAll('__REVISIT_MODE__', revisitMode[block.id] ? 'true' : 'false')
     .replaceAll('__RISE_COMPLETE_ON__', isRiseCompleteOnFor(block) ? 'true' : 'false')
@@ -12208,6 +12212,8 @@ function buildCard(b){
   const isConfettiOn = confettiOn[b.id] !== false;
   const hasFeedback = FEEDBACK_TOGGLE_BLOCKS.has(b.id);
   const isFeedbackOn = feedbackOn[b.id] !== false;
+  const hasRevealCorrect = REVEAL_CORRECT_BLOCKS.has(b.id);
+  const isRevealCorrectOn = !!revealCorrectOn[b.id];
   const hasDividerControls = b.id === 'divider';
   const curDividerShape = getDividerShape(b);
   const curDividerShapeAnim = getDividerShapeAnim(b);
@@ -12345,6 +12351,7 @@ function buildCard(b){
         </div>` : ''}
         ${hasConfetti ? `<button class="mini-toggle${isConfettiOn ? ' on' : ''}" data-role="confetti" title="Play a confetti burst when the learner gets it fully correct (baked into the copied code, on by default)">Confetti</button>` : ''}
         ${hasFeedback ? `<button class="mini-toggle${isFeedbackOn ? ' on' : ''}" data-role="feedback" title="Show the below-content feedback message on submit (baked into the copied code, on by default). Turn off to rely on the instruction banner's brief Correct!/highlight-only treatment instead">Feedback</button>` : ''}
+        ${hasRevealCorrect ? `<button class="mini-toggle${isRevealCorrectOn ? ' on' : ''}" data-role="reveal-correct" title="After a wrong submit, highlight the correct answer(s) the learner missed, and say so in the feedback (baked into the copied code, off by default)">Reveal</button>` : ''}
         ${hasProgressTarget ? `<label class="mini-number-label">Target<input type="number" class="mini-number-input" data-role="progress-target" min="0" max="100" step="1" value="${curProgressTarget}" title="The % this block animates up to when it scrolls into view (baked into the copied code)">%</label>` : ''}
         ${hasPercentPosition ? `<button class="mini-toggle${isPercentBeside ? ' on' : ''}" data-role="percent-position" title="Show the % label beside the icon instead of stacked below it (baked into the copied code)">Beside</button>` : ''}
         ${hasDividerControls ? `
@@ -12503,6 +12510,13 @@ function buildCard(b){
   if(hasFeedback){
     card.querySelector('[data-role="feedback"]').addEventListener('click', ()=>{
       feedbackOn[b.id] = !(feedbackOn[b.id] !== false);
+      card.replaceWith(buildCard(b));
+    });
+  }
+
+  if(hasRevealCorrect){
+    card.querySelector('[data-role="reveal-correct"]').addEventListener('click', ()=>{
+      revealCorrectOn[b.id] = !revealCorrectOn[b.id];
       card.replaceWith(buildCard(b));
     });
   }
@@ -12905,13 +12919,11 @@ function onThemeChange(){
   THEME.colorText = document.getElementById('t-text').value;
   THEME.colorInstruction = document.getElementById('t-instruction').value;
   THEME.colorInstructionText = document.getElementById('t-instruction-text').value;
-  THEME.colorCorrect = document.getElementById('t-correct').value;
-  // Same 0.88 mix ratio THEME_PRESETS uses for colorPrimaryLight - a light
-  // background tint to pair with colorCorrect's border/text so a "correct"
-  // highlight's fill stays coherent with whatever Correct color is picked,
-  // instead of tying it to colorPrimaryLight (which drifts independently
-  // once Correct and Primary aren't the same color anymore). Always
-  // derived, never a separate field to configure by hand.
+  // "Correct" always follows the theme's Primary color, so a blue course
+  // gets blue right-answer states instead of an out-of-place green. There
+  // is no separate picker. The light tint uses the same 0.88 mix as the
+  // presets, derived here rather than set by hand.
+  THEME.colorCorrect = THEME.colorPrimary;
   THEME.colorCorrectLight = lightenHex(THEME.colorCorrect, 0.88);
   THEME.colorWrong = document.getElementById('t-wrong').value;
   THEME.colorWrongLight = lightenHex(THEME.colorWrong, 0.88);
@@ -13097,7 +13109,6 @@ function updatePreviewVars(){
   panel.style.setProperty('--pv-text', THEME.colorText);
   panel.style.setProperty('--pv-instruction', THEME.colorInstruction);
   panel.style.setProperty('--pv-instruction-text', THEME.colorInstructionText);
-  panel.style.setProperty('--pv-correct', THEME.colorCorrect);
   panel.style.setProperty('--pv-wrong', THEME.colorWrong);
   panel.style.setProperty('--pv-icon-color', THEME.iconColor);
   panel.style.setProperty('--pv-icon-bg', THEME.iconBg);
@@ -13199,10 +13210,8 @@ function resetTheme(){
   document.getElementById('t-confetti-2').value = "#FFBF00";
   document.getElementById('t-confetti-3').value = "#1B5C28";
   document.getElementById('t-confetti-4').value = "#E8961E";
-  // Not part of the color preset either (see the colorCorrect/colorWrong
-  // comments) - right/wrong feedback are fixed semantic signals, not
-  // preset-coordinated accents.
-  document.getElementById('t-correct').value = "#37775a";
+  // Not part of the color preset (see the colorWrong comment): "wrong" is
+  // a fixed signal. "Correct" needs no reset, it follows Primary.
   document.getElementById('t-wrong').value = "#de1d1d";
   // Card background is likewise fixed, not preset-coordinated - a Card
   // surface reads as a clean white sheet regardless of brand accent.
