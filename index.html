@@ -9369,30 +9369,87 @@ v1.0 - BK - based on Articulate Community (E-Learning Heroes) code
 // the code uses to find the text, not something a learner sees.
 // Do not delete any commas , or brackets { } [ ].
 // ======================================================================
-// The gallery's Messages / Replies +/- steppers control how many of the
-// entries below get used (TEXT.messages.slice(0, MSG_COUNT), same for
-// choices) -- add/edit up to the 6 messages and 5 replies already listed
-// here, the extra ones just won't be used until you raise the stepper.
-// Exactly one choice should have correct:true.
+// Each entry in "questions" is one turn of the conversation: the
+// client's message, then the reply options you pick from. Each line in
+// "messages" is one chat bubble; one line = one bubble. Add a second
+// line only if the client should send two bubbles in a row.
+// The gallery's steppers decide how many get used: "msg" = how many
+// questions the client asks (1 unless Follow-ups is on), "replies" = how
+// many options each question offers. Unused entries are simply skipped.
+// Each question needs exactly one option with correct:true, and it must be
+// within the first 2 options so it's there at every replies setting.
+// A wrong pick greys out and gets its reply; the right one moves the
+// conversation on to the next question (or finishes it).
 var TEXT = {
   contactName: "Site Foreman",
   contactStatus: "Active now",
   blockInstruction: 'Tap to read the messages, then choose your reply.',
   tapHint: 'Tap to respond',
-  messages: [
-    {from:"them", text:"Hey, we've got a leaning oak over the parking lot. Client wants it down today, no crane available."},
-    {from:"them", text:"Can your crew handle it with a rope pull?"},
-    {from:"them", text:"Add another message here if you need more setup before the question."},
-    {from:"them", text:"Add another message here if you need more setup before the question."},
-    {from:"them", text:"Add another message here if you need more setup before the question."},
-    {from:"them", text:"Add another message here if you need more setup before the question."}
-  ],
-  choices: [
-    {text:"Yes, we'll rig a pull line and take it down today.", correct:false, reply:"Let's slow down. What's the lean angle and any decay you can see? A rushed pull without an assessment is exactly how someone gets hurt."},
-    {text:"I need to assess lean, decay, and drop zone first. Give me 15 minutes.", correct:true, reply:"Good call. Take your time, the client can wait 15 minutes."},
-    {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-    {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-    {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
+  questions: [
+    {
+      messages: [
+        "Hey, we've got a leaning oak over the parking lot. Client wants it down today, no crane available. Can your crew handle it with a rope pull?"
+      ],
+      choices: [
+        {text:"Yes, we'll rig a pull line and take it down today.", correct:false, reply:"Let's slow down. What's the lean angle and any decay you can see? A rushed pull without an assessment is exactly how someone gets hurt."},
+        {text:"I need to assess lean, decay, and drop zone first. Give me 15 minutes.", correct:true, reply:"Good call. Take your time, the client can wait 15 minutes."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
+      ]
+    },
+    {
+      messages: [
+        "Okay, I took a look. About 15 degrees of lean toward the lot, and the wood at the base is soft on one side. So what's the plan?"
+      ],
+      choices: [
+        {text:"Notch it and drop it toward the lot. That's the fastest way.", correct:false, reply:"With soft wood at the base, the hinge might not hold. It could go anywhere, and the lot is full of cars."},
+        {text:"Take it down in sections from the top with a rigging line, and cone off the drop zone.", correct:true, reply:"Makes sense. I'll get the cones out and move the cars."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
+      ]
+    },
+    {
+      messages: ["Add the client's next question here."],
+      choices: [
+        {text:"Add the right response here.", correct:true, reply:"Add the reply the right response gets here."},
+        {text:"Add a wrong response here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
+      ]
+    },
+    {
+      messages: ["Add the client's next question here."],
+      choices: [
+        {text:"Add the right response here.", correct:true, reply:"Add the reply the right response gets here."},
+        {text:"Add a wrong response here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
+      ]
+    },
+    {
+      messages: ["Add the client's next question here."],
+      choices: [
+        {text:"Add the right response here.", correct:true, reply:"Add the reply the right response gets here."},
+        {text:"Add a wrong response here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
+      ]
+    },
+    {
+      messages: ["Add the client's next question here."],
+      choices: [
+        {text:"Add the right response here.", correct:true, reply:"Add the reply the right response gets here."},
+        {text:"Add a wrong response here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
+      ]
+    }
   ],
   correctBadge: "Solid judgment call.",
   correctFeedback: "Assessing lean, decay, and the drop zone before you touch a saw is what keeps the crew and the client's property safe. A rushed pull is how people get hurt."
@@ -9437,8 +9494,11 @@ var TEXT = {
   var CONFETTI_ON = __CONFETTI_ON__;
   var RISE_COMPLETE_ON = __RISE_COMPLETE_ON__;
   var confettiColors = [__CONFETTI_COLORS__];
+  // MSG_COUNT = how many questions the client asks (1 = no follow-ups).
   var MSG_COUNT = __CHAT_MSG_COUNT__;
   var CHOICE_COUNT = __CHAT_CHOICE_COUNT__;
+  var QUESTIONS = TEXT.questions.slice(0, MSG_COUNT);
+  var qi = 0; // the question being answered now
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function sendRiseCompletion(){
@@ -9494,15 +9554,28 @@ var TEXT = {
 
   function letterFor(i){ return String.fromCharCode(65 + i); }
 
-  // All opening messages land together up front (staggered slightly so
-  // they still feel like they're arriving one after another) instead of
-  // being gated behind repeated taps -- the single tap is only for
-  // moving from "reading" to "responding".
-  function showMessages(){
-    TEXT.messages.slice(0, MSG_COUNT).forEach(function(m, i){
-      var b = addBubble(m.from, m.text);
+  // A question's bubbles land together (staggered slightly so they still
+  // feel like they're arriving one after another) instead of being gated
+  // behind repeated taps -- the tap is only for moving from "reading" to
+  // "responding".
+  function showMessages(q){
+    QUESTIONS[q].messages.forEach(function(text, i){
+      var b = addBubble('them', text);
       if(!reduceMotion) b.style.animationDelay = (i * 0.15) + 's';
     });
+  }
+
+  // Follow-up: after a right answer that isn't the last, the client's next
+  // question arrives and the footer goes back to "Tap to respond".
+  function nextQuestion(){
+    qi++;
+    choicesWrap.innerHTML = '';
+    responded = false;
+    tapHint.style.display = '';
+    showMessages(qi);
+    tapHint.focus();
+    announce(TEXT.contactName + ': ' + QUESTIONS[qi].messages.join(' '));
+    thread.scrollTop = thread.scrollHeight;
   }
 
   function respond(){
@@ -9540,7 +9613,7 @@ var TEXT = {
 
   function showChoices(){
     choicesWrap.innerHTML = '';
-    TEXT.choices.slice(0, CHOICE_COUNT).forEach(function(c, i){
+    QUESTIONS[qi].choices.slice(0, CHOICE_COUNT).forEach(function(c, i){
       var btn = document.createElement('button');
       btn.className = 'ch-choice';
       var letter = document.createElement('span');
@@ -9559,8 +9632,13 @@ var TEXT = {
         addBubble('me', c.text, c.correct ? '' : 'wrong');
         setTimeout(function(){
           addBubble('them', c.reply);
-          announce(TEXT.contactName + ': ' + c.reply + (c.correct ? ' ' + TEXT.correctFeedback : ''));
-          if(c.correct){
+          var isLast = qi === QUESTIONS.length - 1;
+          announce(TEXT.contactName + ': ' + c.reply + (c.correct && isLast ? ' ' + TEXT.correctFeedback : ''));
+          if(c.correct && !isLast){
+            // Right answer, more to come: leave the options disabled while
+            // the client "types" their next question.
+            setTimeout(nextQuestion, reduceMotion ? 300 : 1100);
+          } else if(c.correct){
             solved = true;
             showFeedback();
             celebrateNote();
@@ -9586,7 +9664,7 @@ var TEXT = {
     });
   }
 
-  showMessages();
+  showMessages(0);
 })();
 </script>
 </template>
@@ -11888,9 +11966,11 @@ let yahHere = {}; // block.id -> area key, default 'invoice'
 function getYahHere(block){ return yahHere[block.id] || 'invoice'; }
 let chatStyle = {}; // block.id -> style string, default 'default'
 function getChatStyle(block){ return chatStyle[block.id] || 'default'; }
-let chatMsgCount = {};    // block.id -> number of opening messages (1-6), default 2
-let chatChoiceCount = {}; // block.id -> number of response options (2-5), default 2
-function getChatMsgCount(block){ return chatMsgCount[block.id] || 2; }
+let chatFollowUps = {};   // block.id -> boolean ("Follow-ups" toggle), default FALSE: the client asks one question
+let chatMsgCount = {};    // block.id -> number of client questions (1-6) while Follow-ups is on, default 2
+let chatChoiceCount = {}; // block.id -> number of response options per question (2-5), default 2
+// Baked as __CHAT_MSG_COUNT__: 1 question with Follow-ups off, else the stepper's count.
+function getChatMsgCount(block){ return chatFollowUps[block.id] ? (chatMsgCount[block.id] || 2) : 1; }
 function getChatChoiceCount(block){ return chatChoiceCount[block.id] || 2; }
 
 // Scroll Reveal Timeline's numbered dots can swap to theme List Icons via
@@ -12714,6 +12794,7 @@ function buildCard(b){
   const curChatStyle = getChatStyle(b);
   const hasYahHere = YAH_HERE_BLOCKS.has(b.id);
   const curYahHere = getYahHere(b);
+  const isChatFollowUps = !!chatFollowUps[b.id];
   const curChatMsgCount = getChatMsgCount(b);
   const curChatChoiceCount = getChatChoiceCount(b);
   const hasTimelineIcon = TIMELINE_ICON_BLOCKS.has(b.id);
@@ -12864,12 +12945,13 @@ function buildCard(b){
         ${hasChatStyle ? `<select class="mini-select" data-role="chat-style" title="Visual chrome for this chat: a plain thread, a phone screen, or a Teams-style window (baked into the copied code)">
           ${dividerOptionsHTML(CHAT_STYLES, curChatStyle)}
         </select>
-        <div class="step-stepper" title="Number of opening messages baked into the copied code (1-6). They all appear together before the learner is asked to respond.">
+        <button class="mini-toggle${isChatFollowUps ? ' on' : ''}" data-role="chat-followups" title="Let the client ask follow-up questions: after the right reply, their next question arrives with a new set of options (baked into the copied code, off by default). Set how many questions with the msg stepper.">Follow-ups</button>
+        ${isChatFollowUps ? `<div class="step-stepper" title="How many questions the client asks (1-6), one after another. Each one's bubbles and options are an entry in TEXT.questions.">
           <button data-role="chat-msg-minus" ${curChatMsgCount<=1?'disabled':''}>&minus;</button>
           <span class="step-count-val">${curChatMsgCount} msg</span>
           <button data-role="chat-msg-plus" ${curChatMsgCount>=6?'disabled':''}>&plus;</button>
-        </div>
-        <div class="step-stepper" title="Number of response options baked into the copied code (2-5), lettered A/B/C. Exactly one is TEXT.choices' correct:true; pick a wrong one and it greys out for good, the rest stay pickable.">
+        </div>` : ''}
+        <div class="step-stepper" title="Number of response options per question baked into the copied code (2-5), lettered A/B/C. Exactly one per question is correct:true; pick a wrong one and it greys out for good, the rest stay pickable.">
           <button data-role="chat-choice-minus" ${curChatChoiceCount<=2?'disabled':''}>&minus;</button>
           <span class="step-count-val">${curChatChoiceCount} replies</span>
           <button data-role="chat-choice-plus" ${curChatChoiceCount>=5?'disabled':''}>&plus;</button>
@@ -13090,14 +13172,21 @@ function buildCard(b){
       chatStyle[b.id] = e.target.value;
       card.replaceWith(buildCard(b));
     });
-    card.querySelector('[data-role="chat-msg-minus"]').addEventListener('click', ()=>{
-      chatMsgCount[b.id] = Math.max(1, curChatMsgCount - 1);
+    card.querySelector('[data-role="chat-followups"]').addEventListener('click', ()=>{
+      chatFollowUps[b.id] = !chatFollowUps[b.id];
       card.replaceWith(buildCard(b));
     });
-    card.querySelector('[data-role="chat-msg-plus"]').addEventListener('click', ()=>{
-      chatMsgCount[b.id] = Math.min(6, curChatMsgCount + 1);
-      card.replaceWith(buildCard(b));
-    });
+    // The msg stepper only exists while Follow-ups is on
+    if(isChatFollowUps){
+      card.querySelector('[data-role="chat-msg-minus"]').addEventListener('click', ()=>{
+        chatMsgCount[b.id] = Math.max(1, curChatMsgCount - 1);
+        card.replaceWith(buildCard(b));
+      });
+      card.querySelector('[data-role="chat-msg-plus"]').addEventListener('click', ()=>{
+        chatMsgCount[b.id] = Math.min(6, curChatMsgCount + 1);
+        card.replaceWith(buildCard(b));
+      });
+    }
     card.querySelector('[data-role="chat-choice-minus"]').addEventListener('click', ()=>{
       chatChoiceCount[b.id] = Math.max(2, curChatChoiceCount - 1);
       card.replaceWith(buildCard(b));
