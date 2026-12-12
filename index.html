@@ -9292,6 +9292,33 @@ v1.0 - BK - based on Articulate Community (E-Learning Heroes) code
   .ch-feedback{display:flex;align-items:flex-start;gap:10px;margin:0 16px 16px;padding:12px 14px;background:__COLOR_PRIMARY_LIGHT__;border-radius:14px;}
   .ch-feedback-icon{flex-shrink:0;width:22px;height:22px;margin-top:1px;border-radius:50%;background:__COLOR_PRIMARY__;color:#fff;display:flex;align-items:center;justify-content:center;font-size:__ICON_CHECK_SIZE__;font-weight:800;}
   .ch-feedback-text{flex:1;font-size:__ROW_TEXT_SIZE__;font-weight:400;color:__COLOR_TEXT__;line-height:1.45;}
+  /* Coaching after each answer (each choice's own "feedback" line), shown
+     as a phone-style notification that slides down from the top of the
+     chat window. Check + theme color for a right pick, X + red for a wrong
+     one. It slides back up when the learner taps "Tap to respond" (after
+     the next question has loaded), picks another option, or taps it. It
+     overlays the panel (which clips it), so nothing below moves. */
+  .ch-notif{position:absolute;top:10px;left:10px;right:10px;z-index:5;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:16px;
+    background:rgba(255,255,255,.97);box-shadow:0 10px 26px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.05);text-align:left;cursor:pointer;
+    transform:translateY(calc(-100% - 24px));transition:transform .45s cubic-bezier(.2,.9,.3,1.12);}
+  .ch-notif[hidden]{display:none;}
+  .ch-notif.is-in{transform:translateY(0);}
+  .ch-notif-icon{flex-shrink:0;width:28px;height:28px;border-radius:8px;background:__COLOR_CORRECT__;color:#fff;display:flex;align-items:center;justify-content:center;font-size:__ICON_CHECK_SIZE__;font-weight:800;}
+  .ch-notif.is-wrong .ch-notif-icon{background:__COLOR_WRONG__;}
+  .ch-notif-body{flex:1;min-width:0;}
+  .ch-notif-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px;font-size:__CAPTION_SIZE__;font-weight:800;color:__COLOR_CORRECT__;}
+  .ch-notif.is-wrong .ch-notif-top{color:__COLOR_WRONG__;}
+  .ch-notif-time{font-weight:600;color:#8a8f96;}
+  .ch-notif-text{margin:0;font-size:__ROW_TEXT_SIZE__;font-weight:400;line-height:1.4;color:__COLOR_TEXT__;}
+  /* While a notification is up, the chat behind it dims (still faintly
+     readable) so all focus goes to the coaching, with a subtle "Tap to
+     continue" in the middle. Nothing moves on until it's tapped. */
+  .ch-dim{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:rgba(18,20,24,.62);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);opacity:0;transition:opacity .3s ease;cursor:pointer;}
+  .ch-dim[hidden]{display:none;}
+  .ch-dim.is-in{opacity:1;}
+  .ch-continue{margin-top:56px;min-height:44px;padding:10px 22px;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;background:rgba(18,20,24,.45);color:rgba(255,255,255,.9);font-family:inherit;font-size:__CAPTION_SIZE__;font-weight:700;letter-spacing:.03em;cursor:pointer;animation:ch-hint-pulse 1.6s ease-in-out infinite;}
+  .ch-continue:focus{outline:none;}
+  .ch-continue:focus-visible{box-shadow:0 0 0 3px rgba(255,255,255,.7);}
   .ch-confetti{position:relative;height:0;overflow:visible;}
   .ch-confetti span{position:absolute;top:0;width:8px;height:8px;border-radius:2px;opacity:0;}
   @keyframes ch-fall{0%{transform:translateY(0) rotate(0deg);opacity:1;}100%{transform:translateY(90px) rotate(360deg);opacity:0;}}
@@ -9300,6 +9327,8 @@ v1.0 - BK - based on Articulate Community (E-Learning Heroes) code
     .ch-bubble{animation:none !important;opacity:1 !important;transform:none !important;}
     .ch-tap-hint{animation:none;}
     .ch-header.celebrate{animation:none;}
+    .ch-notif,.ch-dim{transition:none;}
+    .ch-continue{animation:none;}
   }
 
   /* Phone -- a dark device bezel, an iOS-style status bar, and a centered
@@ -9321,6 +9350,8 @@ v1.0 - BK - based on Articulate Community (E-Learning Heroes) code
   .ch-style-phone .ch-bubble.them{border-bottom-left-radius:5px;}
   .ch-style-phone .ch-bubble.me{border-bottom-right-radius:5px;}
   .ch-style-phone .ch-choice{border-radius:20px;}
+  /* Drops in just under the status bar, like a real phone notification */
+  .ch-style-phone .ch-notif{top:26px;left:8px;right:8px;border-radius:18px;}
 
   /* Teams -- a squarer "app window": colored top accent bar, a rounded-
      square avatar with an online dot, tighter corners throughout. No Teams
@@ -9330,6 +9361,8 @@ v1.0 - BK - based on Articulate Community (E-Learning Heroes) code
   .ch-style-teams .ch-avatar::after{content:'';position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#3aa76d;border:2px solid transparent;}
   .ch-style-teams .ch-bubble{border-radius:6px;}
   .ch-style-teams .ch-choice{border-radius:6px;}
+  .ch-style-teams .ch-notif{border-radius:8px;}
+  .ch-style-teams .ch-notif-icon{border-radius:6px;}
   .ch-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
 </style>
 <div class="ch-note">
@@ -9380,79 +9413,95 @@ v1.0 - BK - based on Articulate Community (E-Learning Heroes) code
 // within the first 2 options so it's there at every replies setting.
 // A wrong pick greys out and gets its reply; the right one moves the
 // conversation on to the next question (or finishes it).
+// feedback: the coaching shown after that pick, as a notification that
+// drops in from the top of the chat. It's only for the learner (the
+// client never sees it), so system names are fine here. Leave it "" for
+// no notification on that option.
 var TEXT = {
-  contactName: "Site Foreman",
-  contactStatus: "Active now",
+  contactName: "Ms. Carter",
+  // The small line under the name (e.g. "Active now"). Leave "" for none.
+  contactStatus: "",
   blockInstruction: 'Tap to read the messages, then choose your reply.',
   tapHint: 'Tap to respond',
+  // The notification's title line, for a right and a wrong pick
+  coachRight: "Good answer",
+  coachWrong: "Not quite",
+  // Shown at the notification's top right, like a phone's timestamp
+  coachTime: "now",
+  // In the middle of the dimmed chat; tapping it moves the chat on
+  continueHint: "Tap to continue",
   questions: [
     {
       messages: [
-        "Hey, we've got a leaning oak over the parking lot. Client wants it down today, no crane available. Can your crew handle it with a rope pull?"
+        "Hi! I dropped off a check for invoice 314 yesterday, but online it still says I owe. Did you get it?"
       ],
       choices: [
-        {text:"Yes, we'll rig a pull line and take it down today.", correct:false, reply:"Let's slow down. What's the lean angle and any decay you can see? A rushed pull without an assessment is exactly how someone gets hurt."},
-        {text:"I need to assess lean, decay, and drop zone first. Give me 15 minutes.", correct:true, reply:"Good call. Take your time, the client can wait 15 minutes."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
+        {text:"I'm showing it as still open, so it may not have been processed yet. Give it a few days and check back.", correct:false, reply:"A few days? I'd really like to know it didn't get lost.", feedback:"NBS shows it open, but NBS only updates from Oracle once a day, at 6 PM. Checks post in Oracle first, so check there before you send her away."},
+        {text:"Let me take a closer look for you. One moment.", correct:true, reply:"Oh good, thank you. I'll hold.", feedback:"Right call. Don't trust an open invoice in NBS for a check payment. Look it up in Oracle, where checks post first."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."}
       ]
     },
     {
       messages: [
-        "Okay, I took a look. About 15 degrees of lean toward the lot, and the wood at the base is soft on one side. So what's the plan?"
+        "Do you need my check number? I don't have it handy."
       ],
       choices: [
-        {text:"Notch it and drop it toward the lot. That's the fastest way.", correct:false, reply:"With soft wood at the base, the hinge might not hold. It could go anywhere, and the lot is full of cars."},
-        {text:"Take it down in sections from the top with a rigging line, and cone off the drop zone.", correct:true, reply:"Makes sense. I'll get the cones out and move the cars."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
+        {text:"No need. Your invoice number is all I need.", correct:true, reply:"Oh, perfect. That's easier.", feedback:"Exactly. She gave you the invoice number, so start from the invoice: open 314 in Manage Transactions and check View Balance Details."},
+        {text:"That would help me find it faster. Could you email me a photo of it?", correct:false, reply:"Ugh, I already dropped it off. I'd have to dig through my bank app.", feedback:"You don't need it. Searching by check number is the Receipts way, for when that's all you have. With an invoice number, start from the invoice in Billing."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."}
+      ]
+    },
+    {
+      messages: [
+        "So, is it paid? And why does it still say I owe online?"
+      ],
+      choices: [
+        {text:"Yes, it's paid. I'm not sure why the website shows that. I'll ask our IT team to look into it.", correct:false, reply:"Okay... is something wrong with my account?", feedback:"Nothing's broken. Oracle has the payment; NBS and the online view catch up after NBS updates at 6 PM. Explain the timing instead of escalating it."},
+        {text:"Yes, it's paid in full. The online view updates a little later, so it should catch up soon.", correct:true, reply:"Oh, what a relief!", feedback:"Nice. Oracle has the payment, and NBS and the online view catch up after NBS updates at 6 PM. You explained it without making her worry."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."}
+      ]
+    },
+    {
+      messages: [
+        "Could you email me a copy that shows it's paid? It's for my records."
+      ],
+      choices: [
+        {text:"Sure! I'll email you an up-to-date copy in just a minute.", correct:true, reply:"Perfect. Thanks so much for your help!", feedback:"Right. Pull it from Oracle with View Image: it's live and shows her payment. Copies and reprints MUST come from Oracle."},
+        {text:"Sure! I'll send you a copy of the original invoice.", correct:false, reply:"Hmm, this one still says I owe. I thought you said it was paid?", feedback:"The original won't show her payment. Pull an up-to-date copy from Oracle with View Image. And never send one from NBS: it only has older versions."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."}
       ]
     },
     {
       messages: ["Add the client's next question here."],
       choices: [
-        {text:"Add the right response here.", correct:true, reply:"Add the reply the right response gets here."},
-        {text:"Add a wrong response here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
+        {text:"Add the right response here.", correct:true, reply:"Add the reply the right response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add a wrong response here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."}
       ]
     },
     {
       messages: ["Add the client's next question here."],
       choices: [
-        {text:"Add the right response here.", correct:true, reply:"Add the reply the right response gets here."},
-        {text:"Add a wrong response here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
-      ]
-    },
-    {
-      messages: ["Add the client's next question here."],
-      choices: [
-        {text:"Add the right response here.", correct:true, reply:"Add the reply the right response gets here."},
-        {text:"Add a wrong response here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
-      ]
-    },
-    {
-      messages: ["Add the client's next question here."],
-      choices: [
-        {text:"Add the right response here.", correct:true, reply:"Add the reply the right response gets here."},
-        {text:"Add a wrong response here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."},
-        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here."}
+        {text:"Add the right response here.", correct:true, reply:"Add the reply the right response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add a wrong response here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."},
+        {text:"Add another response option here.", correct:false, reply:"Add the reply this response gets here.", feedback:"Add coaching for this answer here."}
       ]
     }
   ],
-  correctBadge: "Solid judgment call.",
-  correctFeedback: "Assessing lean, decay, and the drop zone before you touch a saw is what keeps the crew and the client's property safe. A rushed pull is how people get hurt."
+  correctBadge: "Exceptional customer service!",
+  correctFeedback: "You checked Oracle instead of trusting NBS, started from the invoice, explained the timing, and sent an up-to-date copy from Oracle. Ms. Carter hung up happy."
 };
 // ======================================================================
 // DO NOT EDIT BELOW THIS LINE
@@ -9479,6 +9528,8 @@ var TEXT = {
     var key=el.getAttribute('data-t');
     if(TEXT[key]!==undefined) el.textContent = TEXT[key];
   });
+  // No status text: drop the whole line under the name (its check icon too)
+  if(!TEXT.contactStatus) root.querySelector('.ch-header-sub').style.display = 'none';
   var thread = root.querySelector('.ch-thread');
   var footer = root.querySelector('.ch-footer');
   var tapHint = root.querySelector('.ch-tap-hint');
@@ -9493,6 +9544,8 @@ var TEXT = {
   var solved = false;
   var CONFETTI_ON = __CONFETTI_ON__;
   var RISE_COMPLETE_ON = __RISE_COMPLETE_ON__;
+  // Coaching notifications after each answer (the card's Feedback toggle)
+  var FEEDBACK_ON = __FEEDBACK_ON__;
   var confettiColors = [__CONFETTI_COLORS__];
   // MSG_COUNT = how many questions the client asks (1 = no follow-ups).
   var MSG_COUNT = __CHAT_MSG_COUNT__;
@@ -9554,6 +9607,63 @@ var TEXT = {
 
   function letterFor(i){ return String.fromCharCode(65 + i); }
 
+  // ---- Coaching notification: slides down from the top of the panel ----
+  var notif = document.createElement('div');
+  notif.className = 'ch-notif';
+  notif.hidden = true;
+  notif.innerHTML = '<span class="ch-notif-icon" aria-hidden="true"></span><div class="ch-notif-body"><div class="ch-notif-top"><span class="ch-notif-title"></span><span class="ch-notif-time"></span></div><p class="ch-notif-text"></p></div>';
+  notif.querySelector('.ch-notif-time').textContent = TEXT.coachTime;
+  // The dim layer behind it, with "Tap to continue" in the middle
+  var dim = document.createElement('div');
+  dim.className = 'ch-dim';
+  dim.hidden = true;
+  var contBtn = document.createElement('button');
+  contBtn.type = 'button';
+  contBtn.className = 'ch-continue';
+  contBtn.textContent = TEXT.continueHint;
+  dim.appendChild(contBtn);
+  panel.appendChild(dim);
+  panel.appendChild(notif);
+  var notifTimer = 0;
+  var afterContinue = null; // what happens once "Tap to continue" is pressed
+  function hasCoach(c){ return !!(FEEDBACK_ON && c.feedback); }
+  // Shows the coaching and waits: next() only runs after the tap.
+  function showNotif(ok, text, next){
+    clearTimeout(notifTimer);
+    afterContinue = next;
+    dim.hidden = false;
+    void dim.offsetWidth;
+    dim.classList.add('is-in');
+    notif.classList.toggle('is-wrong', !ok);
+    notif.querySelector('.ch-notif-icon').innerHTML = ok ? '&#10003;' : '&#10005;';
+    notif.querySelector('.ch-notif-title').textContent = ok ? TEXT.coachRight : TEXT.coachWrong;
+    notif.querySelector('.ch-notif-text').textContent = text;
+    notif.hidden = false;
+    notif.classList.remove('is-in');
+    void notif.offsetWidth;
+    notif.classList.add('is-in');
+    contBtn.focus({ preventScroll:true });
+  }
+  function hideNotif(){
+    if(notif.hidden) return;
+    notif.classList.remove('is-in');
+    dim.classList.remove('is-in');
+    clearTimeout(notifTimer);
+    notifTimer = setTimeout(function(){ notif.hidden = true; dim.hidden = true; }, reduceMotion ? 0 : 450);
+  }
+  // "Tap to continue": the dim, its button, or the notification itself.
+  // Doesn't count as the panel tap that opens the reply options.
+  function onContinue(e){
+    e.stopPropagation();
+    if(!afterContinue) return;
+    var next = afterContinue;
+    afterContinue = null;
+    hideNotif();
+    next();
+  }
+  dim.addEventListener('click', onContinue);
+  notif.addEventListener('click', onContinue);
+
   // A question's bubbles land together (staggered slightly so they still
   // feel like they're arriving one after another) instead of being gated
   // behind repeated taps -- the tap is only for moving from "reading" to
@@ -9581,6 +9691,7 @@ var TEXT = {
   function respond(){
     if(responded) return;
     responded = true;
+    hideNotif();
     tapHint.style.display = 'none';
     showChoices();
     var firstChoice = choicesWrap.querySelector('.ch-choice');
@@ -9627,29 +9738,29 @@ var TEXT = {
       btn.appendChild(label);
       btn.addEventListener('click', function(){
         if(solved || btn.disabled) return;
+        hideNotif();
         var allBtns = choicesWrap.querySelectorAll('.ch-choice');
         allBtns.forEach(function(b){ b.disabled = true; });
         addBubble('me', c.text, c.correct ? '' : 'wrong');
         setTimeout(function(){
           addBubble('them', c.reply);
           var isLast = qi === QUESTIONS.length - 1;
-          announce(TEXT.contactName + ': ' + c.reply + (c.correct && isLast ? ' ' + TEXT.correctFeedback : ''));
-          if(c.correct && !isLast){
-            // Right answer, more to come: leave the options disabled while
-            // the client "types" their next question.
-            setTimeout(nextQuestion, reduceMotion ? 300 : 1100);
-          } else if(c.correct){
+          var coach = hasCoach(c) ? ' ' + (c.correct ? TEXT.coachRight : TEXT.coachWrong) + ': ' + c.feedback + ' ' + TEXT.continueHint + '.' : '';
+          announce(TEXT.contactName + ': ' + c.reply + coach + (c.correct && isLast && !hasCoach(c) ? ' ' + TEXT.correctFeedback : ''));
+          var finish = function(){
             solved = true;
             showFeedback();
             celebrateNote();
             celebrateHeader();
             burstConfetti();
             sendRiseCompletion();
+            if(hasCoach(c)) announce(TEXT.correctFeedback);
             // showFeedback() swaps the footer's content again (choice
             // list -> feedback card), another height change that can
             // scroll the latest bubble back out of view.
             thread.scrollTop = thread.scrollHeight;
-          } else {
+          };
+          var retry = function(){
             btn.classList.add('ch-choice-eliminated');
             allBtns.forEach(function(b){
               if(!b.classList.contains('ch-choice-eliminated')) b.disabled = false;
@@ -9657,6 +9768,20 @@ var TEXT = {
             // The picked choice is now disabled -- hand focus to the next live one.
             var nextChoice = choicesWrap.querySelector('.ch-choice:not(.ch-choice-eliminated)');
             if(nextChoice) nextChoice.focus();
+          };
+          // After "Tap to continue", wait about a second (the dim fades out
+          // first) before the next question arrives, so it's clearly new.
+          var nextLater = function(){ setTimeout(nextQuestion, reduceMotion ? 300 : 1000); };
+          var next = c.correct ? (isLast ? finish : nextLater) : retry;
+          if(hasCoach(c)){
+            // Let the client's reply land, then dim the chat and show the
+            // coaching. Nothing moves on until "Tap to continue".
+            setTimeout(function(){ showNotif(c.correct, c.feedback, next); }, reduceMotion ? 200 : 700);
+          } else if(c.correct && !isLast){
+            // No coaching: the client "types" their next question.
+            setTimeout(nextQuestion, reduceMotion ? 300 : 1100);
+          } else {
+            next();
           }
         }, 500);
       });
@@ -11966,8 +12091,10 @@ let yahHere = {}; // block.id -> area key, default 'invoice'
 function getYahHere(block){ return yahHere[block.id] || 'invoice'; }
 let chatStyle = {}; // block.id -> style string, default 'default'
 function getChatStyle(block){ return chatStyle[block.id] || 'default'; }
-let chatFollowUps = {};   // block.id -> boolean ("Follow-ups" toggle), default FALSE: the client asks one question
-let chatMsgCount = {};    // block.id -> number of client questions (1-6) while Follow-ups is on, default 2
+// The chat ships with C1 Lesson 6's Ms. Carter dialogue (4 questions), so
+// it starts with Follow-ups on and 4 questions, matching the storyboard.
+let chatFollowUps = { 'chat-scenario': true };   // block.id -> boolean ("Follow-ups" toggle); missing key = off (one question)
+let chatMsgCount = { 'chat-scenario': 4 };       // block.id -> number of client questions (1-6) while Follow-ups is on, default 2
 let chatChoiceCount = {}; // block.id -> number of response options per question (2-5), default 2
 // Baked as __CHAT_MSG_COUNT__: 1 question with Follow-ups off, else the stepper's count.
 function getChatMsgCount(block){ return chatFollowUps[block.id] ? (chatMsgCount[block.id] || 2) : 1; }
@@ -12044,7 +12171,7 @@ const FEEDBACK_TOGGLE_BLOCKS = new Set([
   'drag-drop-sort', 'drag-reorder', 'choice-branch', 'match-pairs',
   'flip-card-grid', 'interactive-checklist', 'memory-match', 'spin-wheel',
   'sentence-builder', 'multi-select-check', 'single-choice-check', 'sentiment-check',
-  'word-unscramble', 'tap-sequence'
+  'word-unscramble', 'tap-sequence', 'chat-scenario'
 ]);
 
 // Multiple choice blocks with a "Reveal" toggle: after a wrong submit,
