@@ -10900,6 +10900,311 @@ var TEXT = {
 </script>
 </template>
 
+<template id="src-lesson-end">
+<!--
+======================================================================
+End of Lesson: Up Next
+v1.0 - BK
+Closes a lesson and points the learner down to Rise's own
+Continue / navigation below it. Style, icon, entrance animation and
+the down pointer are all set in CONFIG below the TEXT section.
+======================================================================
+-->
+
+<div class="le-wrap" style="font-family:__FONT_FAMILY__;max-width:__MAX_WIDTH__;margin:0 auto;background:__BLOCK_BG__;padding:__BLOCK_PAD__;">
+<style>
+  .le-wrap{color:__COLOR_TEXT__;}
+  .le-end{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;}
+  .le-art{flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+  .le-art svg{display:block;overflow:visible;}
+  .le-wide{width:100%;max-width:300px;height:auto;}
+  .le-body{max-width:560px;min-width:0;}
+  .le-label{font-size:__CAPTION_SIZE__;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:__COLOR_PRIMARY__;margin:0 0 6px;}
+  .le-heading{font-size:__SUBHEADER_SIZE__;font-weight:800;line-height:1.25;margin:0 0 8px;}
+  .le-text{font-size:__BODY_SIZE__;line-height:1.55;margin:0;}
+  .le-body > :last-child{margin-bottom:0;}
+
+  /* Row styles: icon on the left, text on the right */
+  .le-s-upnext,.le-s-banner,.le-s-ticket{flex-direction:row;text-align:left;gap:18px;}
+  .le-s-upnext .le-body,.le-s-banner .le-body,.le-s-ticket .le-body{flex:1 1 auto;}
+
+  /* Up next card */
+  .le-s-upnext{background:__COLOR_PRIMARY_LIGHT__;border-radius:16px;padding:18px 20px;}
+
+  /* Color banner */
+  .le-s-banner{background:__COLOR_PRIMARY__;border-radius:14px;padding:18px 22px;color:#fff;}
+  .le-s-banner .le-label{color:rgba(255,255,255,.85);}
+
+  /* Ticket stub: notches cut at the perforation with a mask, so they
+     show whatever sits behind the block, background on or off */
+  .le-s-ticket{--le-cut:84px;align-items:stretch;gap:0;background:__COLOR_PRIMARY_LIGHT__;border-radius:14px;
+    -webkit-mask:radial-gradient(circle 10px at var(--le-cut) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at var(--le-cut) 100%,#0000 97%,#000) bottom/100% 51% no-repeat;
+    mask:radial-gradient(circle 10px at var(--le-cut) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at var(--le-cut) 100%,#0000 97%,#000) bottom/100% 51% no-repeat;}
+  .le-s-ticket .le-art{width:var(--le-cut);background:__COLOR_PRIMARY__;}
+  .le-s-ticket .le-body{padding:20px 22px;border-left:3px dashed #fff;}
+
+  /* Card with a badge overlapping its top edge */
+  .le-s-corner{background:__COLOR_PRIMARY_LIGHT__;border-radius:18px;padding:52px 24px 24px;margin-top:40px;}
+  .le-s-corner .le-art{position:absolute;top:-40px;left:50%;margin-left:-40px;}
+
+  /* Finish line: checkered strip with the badge sitting on it */
+  .le-s-finish .le-art{position:relative;width:100%;height:76px;}
+  .le-flag{position:absolute;left:0;right:0;top:50%;height:16px;margin-top:-8px;border-radius:3px;background:repeating-conic-gradient(__COLOR_PRIMARY__ 0 25%,#fff 0 50%) 0 0/16px 16px;box-shadow:inset 0 0 0 1px __COLOR_PRIMARY__;}
+  .le-s-finish .le-art svg{position:relative;}
+
+  /* Minimal line: thin rules either side of a ring */
+  .le-s-line .le-art{width:100%;gap:14px;}
+  .le-rule{flex:1;height:2px;background:__COLOR_PRIMARY__;border-radius:2px;}
+
+  /* Ambient loops (only when an entrance animation is picked) */
+  .le-rays,.le-pulse{transform-box:fill-box;transform-origin:center;}
+  .le-ambient .le-rays{animation:le-spin 40s linear infinite;}
+  .le-ambient .le-pulse{animation:le-ring 2.2s ease-out infinite;}
+  @keyframes le-spin{to{transform:rotate(360deg);}}
+  @keyframes le-ring{0%{transform:scale(1);opacity:.7;}100%{transform:scale(1.45);opacity:0;}}
+
+  /* Entrance animations: play once, the first time the block scrolls into view */
+  .le-anim-rise .le-art,.le-anim-rise .le-body{transition:opacity .6s ease,transform .6s ease;}
+  .le-anim-rise .le-body{transition-delay:.15s;}
+  .le-anim-rise:not(.le-in) .le-art,.le-anim-rise:not(.le-in) .le-body{opacity:0;transform:translateY(16px);}
+
+  .le-anim-pop .le-art{transition:transform .6s cubic-bezier(.34,1.56,.64,1),opacity .3s ease;}
+  .le-anim-pop .le-body{transition:opacity .5s ease .25s,transform .5s ease .25s;}
+  .le-anim-pop:not(.le-in) .le-art{opacity:0;transform:scale(.3);}
+  .le-anim-pop:not(.le-in) .le-body{opacity:0;transform:translateY(10px);}
+
+  .le-anim-slide .le-art,.le-anim-slide .le-body{transition:opacity .6s ease,transform .6s ease;}
+  .le-anim-slide .le-body{transition-delay:.12s;}
+  .le-anim-slide:not(.le-in) .le-art,.le-anim-slide:not(.le-in) .le-body{opacity:0;transform:translateX(-30px);}
+
+  .le-anim-wipe{clip-path:inset(-60px -10px -10px -10px);transition:clip-path 1s cubic-bezier(.65,0,.35,1);}
+  .le-anim-wipe:not(.le-in){clip-path:inset(-60px 100% -10px -10px);}
+
+  .le-anim-stamp .le-art{transition:transform .45s cubic-bezier(.2,.9,.3,1.25),opacity .25s ease;}
+  .le-anim-stamp .le-body{transition:opacity .5s ease .4s;}
+  .le-anim-stamp:not(.le-in) .le-art{opacity:0;transform:scale(2.2) rotate(-14deg);}
+  .le-anim-stamp:not(.le-in) .le-body{opacity:0;}
+
+  /* Down pointer: aims at Rise's own Continue / nav below the block */
+  .le-pointer{display:flex;flex-direction:column;align-items:center;padding:6px 0 10px;margin-top:10px;color:__COLOR_PRIMARY__;}
+  .le-pointer:empty{display:none;}
+  .le-pointer svg{display:block;overflow:visible;}
+  .le-p-label{font-size:__CAPTION_SIZE__;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin:0 0 2px;}
+  .le-p-bounce{animation:le-bounce 1.6s ease-in-out infinite;}
+  .le-p-cas{opacity:.2;animation:le-cas 1.5s ease-in-out infinite;}
+  .le-p-cas + .le-p-cas{margin-top:-16px;}
+  .le-p-drop{animation:le-drop 1.8s ease-in-out infinite;}
+  .le-p-march{animation:le-march .9s linear infinite;}
+  .le-p-pulse{position:relative;width:46px;height:46px;margin:12px 0 8px;border-radius:50%;border:2.5px solid __COLOR_PRIMARY__;display:flex;align-items:center;justify-content:center;}
+  .le-p-pulse::before{content:"";position:absolute;inset:-2.5px;border-radius:50%;border:2px solid __COLOR_PRIMARY__;animation:le-ring 1.8s ease-out infinite;}
+  .le-p-pulse svg{animation:le-bounce 1.8s ease-in-out infinite;}
+  @keyframes le-bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(6px);}}
+  @keyframes le-cas{0%,100%{opacity:.2;}40%{opacity:1;}}
+  @keyframes le-drop{0%{opacity:0;transform:translateY(-8px);}30%,75%{opacity:1;}100%{opacity:0;transform:translateY(8px);}}
+  @keyframes le-march{to{stroke-dashoffset:-14.2;}}
+
+  @media (prefers-reduced-motion: reduce){
+    .le-end,.le-end .le-art,.le-end .le-body{transition:none !important;opacity:1 !important;transform:none !important;clip-path:none !important;}
+    .le-wrap *,.le-wrap *::before{animation:none !important;}
+    .le-p-cas{opacity:1;}
+  }
+</style>
+<div class="le-end">
+  <div class="le-art" aria-hidden="true"></div>
+  <div class="le-body">
+    <p class="le-label" data-t="label"></p>
+    <p class="le-heading" data-t="heading"></p>
+    <p class="le-text" data-t="message"></p>
+  </div>
+</div>
+<div class="le-pointer" aria-hidden="true"></div>
+</div>
+<script>
+// ======================================================================
+// TRANSLATE HERE
+// Only change the text between the quote marks (" " or ' ') below.
+// Do not change the word before each colon (:) -- that is the label
+// the code uses to find the text, not something a learner sees.
+// Do not delete any commas , or brackets { } [ ].
+// ======================================================================
+var TEXT = {
+  label: "Lesson complete",
+  heading: "Up next: Putting It Into Practice",
+  message: "Nice work. In the next lesson, you'll use what you just learned on a few real scenarios.",
+  stampText: "Lesson complete • Up next • ",
+  pointerLabel: "Continue below"
+};
+// ======================================================================
+// SETTINGS
+// style:    upnext, signpost, path, steps, ticket, badge, rays, seal,
+//           stamp, finish, banner, corner, line
+// icon:     any name from the ICONS list further down (e.g. complete,
+//           trophy, arrow-down, rocket, book)
+// entrance: none, rise, pop, slide, wipe, stamp
+// pointer:  none, chevron, cascade, arrow, dotted, pulse, label
+// showLabel / showHeading: true or false
+// ======================================================================
+var CONFIG = {
+  style: '__LEND_STYLE__',
+  icon: '__LEND_ICON__',
+  entrance: '__LEND_ANIM__',
+  pointer: '__LEND_POINTER__',
+  showLabel: __LEND_LABEL_ON__,
+  showHeading: __LEND_HEADING_ON__
+};
+// ======================================================================
+// DO NOT EDIT BELOW THIS LINE
+// ======================================================================
+(function(){
+  var root=document.currentScript.previousElementSibling;
+  function notifyRiseHeight(){
+    var h=document.documentElement.scrollHeight;
+    if(window.parent && window.parent!==window){
+      window.parent.postMessage({type:'setHeight',height:h},'*');
+    }
+  }
+  window.addEventListener('load', notifyRiseHeight);
+  new ResizeObserver(notifyRiseHeight).observe(document.body);
+  root.querySelectorAll('[data-t]').forEach(function(el){
+    var key=el.getAttribute('data-t');
+    if(TEXT[key]!==undefined) el.textContent = TEXT[key];
+  });
+  if(!CONFIG.showLabel){ root.querySelector('.le-label').style.display='none'; }
+  if(!CONFIG.showHeading){ root.querySelector('.le-heading').style.display='none'; }
+
+  var P='__COLOR_PRIMARY__', L='__COLOR_PRIMARY_LIGHT__', W='#fff';
+  // Every icon, drawn on a 24x24 grid. Stroke color comes from the
+  // wrapping <svg>; solid bits use currentColor.
+  var ICONS = {
+    'arrow-down': '<path d="M12 4v16"/><path d="m6 14 6 6 6-6"/>',
+    'arrow-circle': '<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="m8 12.5 4 4 4-4"/>',
+    'chevrons': '<path d="m6 6 6 6 6-6"/><path d="m6 13 6 6 6-6"/>',
+    'skip-next': '<polygon points="5,5 15,12 5,19" fill="currentColor" stroke="none"/><path d="M19 5v14"/>',
+    'signpost': '<path d="M12 3v18"/><path d="M5 6h11l3 3-3 3H5z"/><path d="M9 21h6"/>',
+    'door': '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h8"/><path d="M10 12h11"/><path d="m17 8 4 4-4 4"/>',
+    'map-pin': '<path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+    'path': '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/>',
+    'check': '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    'complete': '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.8"/>',
+    'trophy': '<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+    'award': '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+    'star': '<path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/>',
+    'sparkle': '<path d="M11 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 15c.3 1.6 1 2.3 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5z"/>',
+    'milestone': '<path d="M5 22V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+    'summit': '<path d="m2 20 7-11 4 6 2.5-3.5L22 20z"/><path d="M9 9V3l4.5 1.5L9 6"/>',
+    'graduation': '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',
+    'feedback': '<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="m7 10 4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7"/>',
+    'book': '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+    'quiz': '<path d="M9 9a3 3 0 1 1 6 1.2c0 1.3-1 2-1.9 2.6-1 .6-1.6 1.2-1.6 2.2"/><circle cx="12" cy="18" r="1.3" fill="currentColor" stroke="none"/>',
+    'start': '<path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',
+    'objective': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+    'idea': '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>',
+    'key': '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3"/><path d="m16 7 3 3M14 9l2 2"/>',
+    'review': '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/>',
+    'checklist': '<path d="M10 6h10M10 12h10M10 18h10"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+    'discussion': '<path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 8h8M8 12h5"/>',
+    'calendar': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    'break': '<path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 2.5V5M12 2.5V5"/>'
+  };
+  var k = ICONS[CONFIG.icon] ? CONFIG.icon : 'complete';
+  function ico(name,x,y,s,color,sw){
+    return '<svg x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="'+(sw||2)+'" stroke-linecap="round" stroke-linejoin="round" style="color:'+color+'">'+ICONS[name]+'</svg>';
+  }
+  function svg(w,h,inner,cls){
+    return '<svg class="'+(cls||'')+'" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'">'+inner+'</svg>';
+  }
+  function rays(c,r,n){
+    var out='', w=Math.PI/n*0.45;
+    for(var i=0;i<n;i++){
+      var a=i*2*Math.PI/n;
+      out+='<polygon points="'+c+','+c+' '+(c+r*Math.cos(a-w)).toFixed(1)+','+(c+r*Math.sin(a-w)).toFixed(1)+' '+(c+r*Math.cos(a+w)).toFixed(1)+','+(c+r*Math.sin(a+w)).toFixed(1)+'"/>';
+    }
+    return out;
+  }
+  function star(cx,cy,ro,ri,n){
+    var pts=[];
+    for(var i=0;i<n*2;i++){
+      var r=i%2?ri:ro, a=i*Math.PI/n-Math.PI/2;
+      pts.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));
+    }
+    return pts.join(' ');
+  }
+  var ART = {
+    upnext: function(){ return svg(64,64,'<rect width="64" height="64" rx="16" fill="'+P+'"/>'+ico(k,16,16,32,W)); },
+    signpost: function(){ return svg(96,108,'<path d="M10 10h76v58L48 98 10 68z" fill="'+P+'" stroke="'+P+'" stroke-width="12" stroke-linejoin="round"/>'+ico(k,28,24,40,W)); },
+    path: function(){
+      return svg(300,96,'<path d="M24 66C80 6 150 100 220 48" fill="none" stroke="'+P+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 9"/>'
+        +'<circle cx="24" cy="66" r="12" fill="'+P+'"/>'+ico('check',16,58,16,W,3)
+        +'<circle cx="256" cy="48" r="34" fill="'+P+'"/>'+ico(k,237,29,38,W),'le-wide');
+    },
+    steps: function(){
+      var dots='';
+      [20,80,140].forEach(function(cx){ dots+='<circle cx="'+cx+'" cy="40" r="11" fill="'+P+'"/>'+ico('check',cx-7,33,14,W,3.2); });
+      return svg(300,80,'<line x1="20" y1="40" x2="140" y2="40" stroke="'+P+'" stroke-width="4" stroke-linecap="round"/>'
+        +'<line x1="160" y1="40" x2="214" y2="40" stroke="'+P+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 9"/>'
+        +dots+'<circle class="le-pulse" cx="254" cy="40" r="32" fill="none" stroke="'+P+'" stroke-width="2"/>'
+        +'<circle cx="254" cy="40" r="32" fill="'+L+'" stroke="'+P+'" stroke-width="3"/>'+ico(k,236,22,36,P),'le-wide');
+    },
+    ticket: function(){ return svg(40,40,ico(k,0,0,40,W)); },
+    badge: function(){ return svg(112,112,'<circle cx="56" cy="56" r="54" fill="'+L+'"/><circle cx="56" cy="56" r="40" fill="'+P+'"/>'+ico(k,36,36,40,W)); },
+    rays: function(){ return svg(170,170,'<g class="le-rays" fill="'+P+'" opacity=".18">'+rays(85,84,16)+'</g><circle cx="85" cy="85" r="46" fill="'+P+'"/>'+ico(k,63,63,44,W)); },
+    seal: function(){
+      return svg(140,158,'<path d="M48 92 34 150l18-12 12 16 8-54z" fill="'+P+'" opacity=".75"/><path d="M92 92l14 58-18-12-12 16-8-54z" fill="'+P+'" opacity=".75"/>'
+        +'<polygon points="'+star(70,64,58,51,30)+'" fill="'+P+'"/>'
+        +'<circle cx="70" cy="64" r="43" fill="none" stroke="'+W+'" stroke-width="2" stroke-dasharray="0.1 5" stroke-linecap="round" opacity=".85"/>'+ico(k,50,44,40,W));
+    },
+    stamp: function(){
+      return svg(160,160,'<g transform="rotate(-12 80 80)"><circle cx="80" cy="80" r="74" fill="none" stroke="'+P+'" stroke-width="3"/>'
+        +'<circle cx="80" cy="80" r="54" fill="none" stroke="'+P+'" stroke-width="1.5"/>'
+        +'<path id="le-arc" d="M80 80m-60 0a60 60 0 1 1 120 0a60 60 0 1 1-120 0" fill="none"/>'
+        +'<text font-size="12" font-weight="800" fill="'+P+'"><textPath href="#le-arc" textLength="370" lengthAdjust="spacing"></textPath></text>'
+        +ico(k,56,56,48,P,2.2)+'</g>');
+    },
+    finish: function(){ return '<span class="le-flag"></span>'+svg(76,76,'<circle cx="38" cy="38" r="34" fill="'+P+'" stroke="'+W+'" stroke-width="4"/>'+ico(k,20,20,36,W)); },
+    banner: function(){ return svg(56,56,'<circle cx="28" cy="28" r="28" fill="'+W+'"/>'+ico(k,13,13,30,P)); },
+    corner: function(){ return svg(80,80,'<circle cx="40" cy="40" r="36" fill="'+P+'" stroke="'+W+'" stroke-width="5"/>'+ico(k,22,22,36,W)); },
+    line: function(){ return '<span class="le-rule"></span>'+svg(60,60,'<circle cx="30" cy="30" r="27" fill="none" stroke="'+P+'" stroke-width="2.5"/>'+ico(k,16,16,28,P))+'<span class="le-rule"></span>'; }
+  };
+  var style = ART[CONFIG.style] ? CONFIG.style : 'upnext';
+  var end = root.querySelector('.le-end');
+  var art = root.querySelector('.le-art');
+  end.classList.add('le-s-'+style);
+  art.innerHTML = ART[style]();
+  var tp = art.querySelector('textPath');
+  if(tp) tp.textContent = TEXT.stampText.toUpperCase();
+
+  var chev = function(cls,extra){ return '<svg class="'+cls+'" '+(extra||'')+' width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="'+P+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'; };
+  var POINTERS = {
+    chevron: function(){ return chev('le-p-bounce'); },
+    cascade: function(){ return chev('le-p-cas')+chev('le-p-cas','style="animation-delay:.2s"')+chev('le-p-cas','style="animation-delay:.4s"'); },
+    arrow: function(){ return '<svg class="le-p-drop" width="26" height="40" viewBox="0 0 24 36" fill="none" stroke="'+P+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v28"/><path d="m5 24 7 7 7-7"/></svg>'; },
+    dotted: function(){ return '<svg width="26" height="54" viewBox="0 0 24 50" fill="none" stroke="'+P+'" stroke-linecap="round" stroke-linejoin="round"><path class="le-p-march" d="M12 2v38" stroke-width="3.5" stroke-dasharray="0.1 7"/><path d="m5 37 7 7 7-7" stroke-width="2.5"/></svg>'; },
+    pulse: function(){ return '<span class="le-p-pulse"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="'+P+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg></span>'; },
+    label: function(){ return '<span class="le-p-label"></span>'+chev('le-p-bounce'); }
+  };
+  var pointer = root.querySelector('.le-pointer');
+  if(POINTERS[CONFIG.pointer]){
+    pointer.innerHTML = POINTERS[CONFIG.pointer]();
+    var pl = pointer.querySelector('.le-p-label');
+    if(pl) pl.textContent = TEXT.pointerLabel;
+  }
+
+  var anim = CONFIG.entrance;
+  if(anim && anim!=='none'){
+    end.classList.add('le-anim-'+anim, 'le-ambient');
+    var show = function(){ end.classList.add('le-in'); };
+    if('IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if(e.isIntersecting){ show(); io.disconnect(); } });
+      }, {threshold:0.25});
+      io.observe(end);
+    } else { show(); }
+  }
+})();
+</script>
+</template>
+
 <!-- Internal only -- NOT one of the 39 gallery blocks (deliberately absent
      from BLOCKS[] so it never shows up in the grid/search/categories).
      Theme Settings' merged Typography section renders this single card, via
@@ -11041,6 +11346,7 @@ const BLOCKS = [
   {id:'stat-chart', name:'Stat Comparison Chart', cat:'data', img:false, desc:'Animated horizontal bar chart comparing several data points, values count up as they scroll into view. Rise has no native charting.', verified:false},
   {id:'chat-scenario', name:'Chat Scenario Simulator', cat:'decision', img:false, desc:'Texting-style conversation that reveals on tap, ending in a reply choice with branching feedback. A different feel from Rise\'s static Scenario block.', verified:false},
   {id:'divider', name:'Decorative Divider', cat:'spatial', img:false, desc:'SVG section divider with 14 shapes (waves, zig-zags, angle cuts, arrows) plus line/icon/chevron overlays, hand-tunable via CONFIG in the copied code. No visible text or interaction.', verified:false},
+  {id:'lesson-end', name:'End of Lesson: Up Next', cat:'spatial', img:false, desc:'Closes a lesson with an icon graphic and a sentence or two about what comes next, then points down to Rise\'s own Continue button. Pick from 13 styles, about 30 icons, 6 entrance animations and 7 down pointers on the card.', verified:false},
   {id:'instruction-banner', name:'Instruction Banner', cat:'spatial', img:false, desc:'Just the colored instruction callout every other block uses, on its own. Drop it between Rise\'s own native blocks to keep the same "here\'s what to do" styling without needing a full interactive block.', verified:false},
 ];
 
@@ -11678,6 +11984,7 @@ const BLOCK_DEFAULTS = {
   'header-bold-corner':    { square: true },
   'divider':               { width: 'full' },
   'instruction-banner':    { width: 520 },
+  'lesson-end':            { width: 760 },
   'match-pairs':           { width: 760 },
   'drag-drop-sort':        { width: 760 },
   'interactive-checklist': { width: 520 },
@@ -12089,6 +12396,50 @@ const YAH_HERE_OPTIONS = [
 ];
 let yahHere = {}; // block.id -> area key, default 'invoice'
 function getYahHere(block){ return yahHere[block.id] || 'invoice'; }
+// End of Lesson: Up Next -- style, icon, entrance and down-pointer
+// pickers on the card, baked into the copied code's CONFIG. Same
+// "block.id -> value, missing key = default" convention as the divider.
+// The pointer aims down at Rise's own Continue / nav below the block,
+// so nothing here points sideways like a clickable "next" button.
+const LESSON_END_BLOCKS = new Set(['lesson-end']);
+const LE_STYLES = [
+  {group:'Next up', options:[
+    {v:'upnext', l:'Up next card'}, {v:'signpost', l:'Signpost (points down)'}, {v:'path', l:'Dotted trail'}, {v:'steps', l:'Stepping stones'}, {v:'ticket', l:'Ticket stub'},
+  ]},
+  {group:'Celebrate', options:[
+    {v:'badge', l:'Centered badge'}, {v:'rays', l:'Sunburst'}, {v:'seal', l:'Award seal'}, {v:'stamp', l:'Stamp'}, {v:'finish', l:'Finish line'},
+  ]},
+  {group:'Simple', options:[
+    {v:'banner', l:'Color banner'}, {v:'corner', l:'Card with top badge'}, {v:'line', l:'Minimal line'},
+  ]},
+];
+const LE_ICONS = [
+  {group:'Onward', options:[
+    {v:'arrow-down', l:'Arrow down'}, {v:'arrow-circle', l:'Arrow in circle'}, {v:'chevrons', l:'Double chevron'}, {v:'skip-next', l:'Skip to next'}, {v:'signpost', l:'Signpost'}, {v:'door', l:'Exit door'}, {v:'map-pin', l:'Map pin'}, {v:'path', l:'Learning path'},
+  ]},
+  {group:'Done', options:[
+    {v:'check', l:'Check'}, {v:'complete', l:'Check in circle'}, {v:'trophy', l:'Trophy'}, {v:'award', l:'Award'}, {v:'star', l:'Star'}, {v:'sparkle', l:'Sparkle'}, {v:'milestone', l:'Flag'}, {v:'summit', l:'Summit'}, {v:'graduation', l:'Graduation cap'}, {v:'feedback', l:'Thumbs up'},
+  ]},
+  {group:'What comes next', options:[
+    {v:'book', l:'Reading'}, {v:'quiz', l:'Quiz'}, {v:'start', l:'Rocket'}, {v:'objective', l:'Target'}, {v:'idea', l:'Idea'}, {v:'key', l:'Key'}, {v:'review', l:'Review'}, {v:'checklist', l:'Checklist'}, {v:'discussion', l:'Discussion'}, {v:'calendar', l:'Calendar'}, {v:'clock', l:'Clock'}, {v:'break', l:'Coffee break'},
+  ]},
+];
+const LE_ANIMS = [
+  {v:'none', l:'No animation'}, {v:'rise', l:'Fade up'}, {v:'pop', l:'Pop in'}, {v:'slide', l:'Slide in'}, {v:'wipe', l:'Wipe in'}, {v:'stamp', l:'Stamp down'},
+];
+const LE_POINTERS = [
+  {v:'none', l:'No pointer'}, {v:'chevron', l:'Bouncing chevron'}, {v:'cascade', l:'Chevron cascade'}, {v:'arrow', l:'Dropping arrow'}, {v:'dotted', l:'Dotted arrow, marching'}, {v:'pulse', l:'Pulsing ring'}, {v:'label', l:'"Continue below" + chevron'},
+];
+let leStyle = {};     // block.id -> style, default 'upnext'
+let leIcon = {};      // block.id -> icon, default 'complete'
+let leAnim = {};      // block.id -> entrance, default 'rise'
+let lePointer = {};   // block.id -> pointer, default 'chevron'
+let leLabelOn = {};   // block.id -> boolean, default TRUE (missing key = on)
+let leHeadingOn = {}; // block.id -> boolean, default TRUE (missing key = on)
+function getLeStyle(block){ return leStyle[block.id] || 'upnext'; }
+function getLeIcon(block){ return leIcon[block.id] || 'complete'; }
+function getLeAnim(block){ return leAnim[block.id] || 'rise'; }
+function getLePointer(block){ return lePointer[block.id] || 'chevron'; }
 let chatStyle = {}; // block.id -> style string, default 'default'
 function getChatStyle(block){ return chatStyle[block.id] || 'default'; }
 // The chat ships with C1 Lesson 6's Ms. Carter dialogue (4 questions), so
@@ -12433,6 +12784,12 @@ function substitute(raw, block){
     .replaceAll('__FG_PALETTE_ON__', isCardPaletteOnFor(block) ? 'true' : 'false')
     .replaceAll('__CHAT_STYLE__', getChatStyle(block))
     .replaceAll('__YAH_HERE__', getYahHere(block))
+    .replaceAll('__LEND_STYLE__', getLeStyle(block))
+    .replaceAll('__LEND_ICON__', getLeIcon(block))
+    .replaceAll('__LEND_ANIM__', getLeAnim(block))
+    .replaceAll('__LEND_POINTER__', getLePointer(block))
+    .replaceAll('__LEND_LABEL_ON__', leLabelOn[block.id] === false ? 'false' : 'true')
+    .replaceAll('__LEND_HEADING_ON__', leHeadingOn[block.id] === false ? 'false' : 'true')
     .replaceAll('__TIMELINE_ICON_ON__', timelineIconOn[block.id] ? 'true' : 'false')
     .replaceAll('__MEMORY_ICON_ON__', memoryIconOn[block.id] ? 'true' : 'false')
     .replaceAll('__DIVIDER_SHAPE__', getDividerShape(block))
@@ -12921,6 +13278,7 @@ function buildCard(b){
   const curChatStyle = getChatStyle(b);
   const hasYahHere = YAH_HERE_BLOCKS.has(b.id);
   const curYahHere = getYahHere(b);
+  const hasLessonEnd = LESSON_END_BLOCKS.has(b.id);
   const isChatFollowUps = !!chatFollowUps[b.id];
   const curChatMsgCount = getChatMsgCount(b);
   const curChatChoiceCount = getChatChoiceCount(b);
@@ -13066,6 +13424,20 @@ function buildCard(b){
         ` : ''}
         ${hasScaleIcon ? `<button class="mini-toggle${isScaleIconOn ? ' on' : ''}" data-role="scale-icon" title="Show the theme's List Icons on the 1-5 scale instead of plain numbers (baked into the copied code). Pick which icon goes in each of the 5 slots in Theme settings">Icon</button>` : ''}
         ${hasCardPalette ? `<button class="mini-toggle${isCardPaletteOn ? ' on' : ''}" data-role="card-palette" title="Each card pulls a different color off the brand palette instead of every card being the same flat primary color (baked into the copied code)">Palette colors</button>` : ''}
+        ${hasLessonEnd ? `<select class="mini-select" data-role="le-style" title="Overall look and graphic (baked into the copied code as CONFIG.style)">
+          ${dividerOptionsHTML(LE_STYLES, getLeStyle(b))}
+        </select>
+        <select class="mini-select" data-role="le-icon" title="Icon inside the graphic (baked into the copied code as CONFIG.icon)">
+          ${dividerOptionsHTML(LE_ICONS, getLeIcon(b))}
+        </select>
+        <select class="mini-select" data-role="le-anim" title="Plays once, the first time the block scrolls into view. No animation also stops the slow sunburst spin and the stepping-stone pulse (baked into the copied code as CONFIG.entrance)">
+          ${dividerOptionsHTML(LE_ANIMS, getLeAnim(b))}
+        </select>
+        <select class="mini-select" data-role="le-pointer" title="Looping cue below the block that points down to Rise's own Continue button or navigation (baked into the copied code as CONFIG.pointer)">
+          ${dividerOptionsHTML(LE_POINTERS, getLePointer(b))}
+        </select>
+        <button class="mini-toggle${leLabelOn[b.id] !== false ? ' on' : ''}" data-role="le-label" title="Show the small &quot;Lesson complete&quot; label above the heading (baked into the copied code, on by default)">Label</button>
+        <button class="mini-toggle${leHeadingOn[b.id] !== false ? ' on' : ''}" data-role="le-heading" title="Show the bold &quot;Up next&quot; heading. Turn off for just the icon and your 1 or 2 sentences (baked into the copied code, on by default)">Heading</button>` : ''}
         ${hasYahHere ? `<select class="mini-select" data-role="yah-here" title="Which box is highlighted as &quot;You are here&quot; (baked into the copied code as CONFIG.youAreHere)">
           ${dividerOptionsHTML(YAH_HERE_OPTIONS, curYahHere)}
         </select>` : ''}
@@ -13284,6 +13656,21 @@ function buildCard(b){
     card.querySelector('[data-role="card-palette"]').addEventListener('click', ()=>{
       cardPaletteOn[b.id] = !isCardPaletteOnFor(b);
       card.replaceWith(buildCard(b));
+    });
+  }
+
+  if(hasLessonEnd){
+    [['le-style', leStyle], ['le-icon', leIcon], ['le-anim', leAnim], ['le-pointer', lePointer]].forEach(([role, map])=>{
+      card.querySelector(`[data-role="${role}"]`).addEventListener('change', (e)=>{
+        map[b.id] = e.target.value;
+        card.replaceWith(buildCard(b));
+      });
+    });
+    [['le-label', leLabelOn], ['le-heading', leHeadingOn]].forEach(([role, map])=>{
+      card.querySelector(`[data-role="${role}"]`).addEventListener('click', ()=>{
+        map[b.id] = map[b.id] === false;
+        card.replaceWith(buildCard(b));
+      });
     });
   }
 
