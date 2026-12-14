@@ -11029,7 +11029,7 @@ the down pointer are all set in CONFIG below the TEXT section.
 // ======================================================================
 var TEXT = {
   label: "Lesson complete",
-  heading: "Up next: Putting It Into Practice",
+  heading: "Up next",
   message: "Nice work. In the next lesson, you'll use what you just learned on a few real scenarios.",
   stampText: "Lesson complete • Up next • ",
   pointerLabel: "Continue below"
@@ -12430,15 +12430,15 @@ const LE_ANIMS = [
 const LE_POINTERS = [
   {v:'none', l:'No pointer'}, {v:'chevron', l:'Bouncing chevron'}, {v:'cascade', l:'Chevron cascade'}, {v:'arrow', l:'Dropping arrow'}, {v:'dotted', l:'Dotted arrow, marching'}, {v:'pulse', l:'Pulsing ring'}, {v:'label', l:'"Continue below" + chevron'},
 ];
-let leStyle = {};     // block.id -> style, default 'upnext'
-let leIcon = {};      // block.id -> icon, default 'complete'
-let leAnim = {};      // block.id -> entrance, default 'rise'
+let leStyle = {};     // block.id -> style, default 'corner'
+let leIcon = {};      // block.id -> icon, default 'check'
+let leAnim = {};      // block.id -> entrance, default 'pop'
 let lePointer = {};   // block.id -> pointer, default 'chevron'
 let leLabelOn = {};   // block.id -> boolean, default TRUE (missing key = on)
 let leHeadingOn = {}; // block.id -> boolean, default TRUE (missing key = on)
-function getLeStyle(block){ return leStyle[block.id] || 'upnext'; }
-function getLeIcon(block){ return leIcon[block.id] || 'complete'; }
-function getLeAnim(block){ return leAnim[block.id] || 'rise'; }
+function getLeStyle(block){ return leStyle[block.id] || 'corner'; }
+function getLeIcon(block){ return leIcon[block.id] || 'check'; }
+function getLeAnim(block){ return leAnim[block.id] || 'pop'; }
 function getLePointer(block){ return lePointer[block.id] || 'chevron'; }
 let chatStyle = {}; // block.id -> style string, default 'default'
 function getChatStyle(block){ return chatStyle[block.id] || 'default'; }
