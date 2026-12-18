@@ -8940,6 +8940,422 @@ var TEXT = {
 </script>
 </template>
 
+<template id="src-region-picker">
+<!--
+======================================================================
+Region Picker
+v1.0 - BK
+"Where's your office?" Three big cards (US, Canada, UK/IRE). Tap one
+and only that region's steps show below. Steps that work differently
+in a region are highlighted with a tag. The pick is remembered in the
+browser, so every Region Picker block in the course opens to the same
+region.
+======================================================================
+-->
+
+<div class="rgp-wrap" style="font-family:__FONT_FAMILY__;max-width:__MAX_WIDTH__;margin:0 auto;background:__BLOCK_BG__;padding:__BLOCK_PAD__;">
+<style>
+  .rgp-note{display:flex;align-items:center;gap:8px;background:__COLOR_INSTRUCTION__;color:__COLOR_INSTRUCTION_TEXT__;font-weight:400;font-size:__INSTR_FONT_SIZE__;line-height:1.4;padding:__INSTR_PAD__;border-radius:10px;transition:background-color .5s ease;margin:0 0 __GAP_INSTR__;}
+  .rgp-note svg{flex-shrink:0;}
+  .rgp{color:__COLOR_TEXT__;line-height:1.5;}
+  .rgp-prompt{margin:0 0 __GAP_PROMPT__;font-size:__QUESTION_SIZE__;font-weight:800;line-height:1.3;}
+
+  /* ---- The region cards: always side by side, even on a phone ---- */
+  .rgp-cards{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px;}
+  .rgp-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:14px 6px;border:2px solid #dfe2e6;border-radius:14px;background:#fff;color:__COLOR_TEXT__;font-family:inherit;font-size:__BODY_SIZE__;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s ease,background-color .2s ease,color .2s ease,box-shadow .2s ease;}
+  .rgp-card:hover{border-color:color-mix(in srgb,__COLOR_PRIMARY__ 55%,#fff);}
+  .rgp-card:focus{outline:none;}
+  .rgp-card:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px __COLOR_PRIMARY__;}
+  .rgp-card[aria-selected="true"]{border-color:__COLOR_PRIMARY__;background:__COLOR_PRIMARY__;color:#fff;box-shadow:0 6px 16px -8px color-mix(in srgb,__COLOR_PRIMARY__ 80%,#000);}
+  .rgp-card[aria-selected="true"]:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px __COLOR_PRIMARY__;}
+  .rgp-card svg{width:34px;height:34px;display:block;color:__COLOR_PRIMARY__;transition:color .2s ease;}
+  .rgp-card[aria-selected="true"] svg{color:#fff;}
+  .rgp-card-label{overflow-wrap:anywhere;}
+
+  /* ---- Before the first pick only the short hint shows. After that,
+     only the picked region's panel is in the page, so the block is as
+     tall as that region's steps (Bob, Dec 18: a short region shouldn't
+     get a tall empty box). Switching regions can change the height. ---- */
+  .rgp-empty{margin:__GAP_SECTION__ 0 0;padding:18px 16px;border:2px dashed #dfe2e6;border-radius:14px;text-align:center;font-size:__BODY_SIZE__;color:#80858d;}
+  .rgp-empty[hidden],.rgp-stage[hidden]{display:none;}
+  .rgp-stage{margin-top:__GAP_SECTION__;}
+  .rgp-view{display:none;}
+  .rgp-view.is-shown{display:block;animation:rgp-fade .25s ease both;}
+  @keyframes rgp-fade{from{opacity:0;}to{opacity:1;}}
+  .rgp-panel{padding:20px 22px;border:1px solid #dfe2e6;border-top:4px solid __COLOR_PRIMARY__;border-radius:14px;background:#fff;}
+  .rgp-panel:focus{outline:none;}
+  .rgp-panel:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px __COLOR_PRIMARY__;}
+  .rgp-view.is-playing .rgp-anim{animation:rgp-rise .32s ease both;animation-delay:calc(var(--i) * 70ms);}
+  @keyframes rgp-rise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .rgp-title{margin:0 0 6px;font-size:__QUESTION_SIZE__;font-weight:800;line-height:1.3;}
+  .rgp-body{margin:0;font-size:__BODY_SIZE__;}
+
+  /* One line above the bullets when any of them differ */
+  .rgp-diff-intro{display:flex;align-items:flex-start;gap:8px;margin:14px 0 0;font-size:__BODY_SIZE__;font-weight:600;color:color-mix(in srgb,__COLOR_PRIMARY__ 55%,#000);}
+  .rgp-diff-intro svg{width:20px;height:20px;flex-shrink:0;margin-top:2px;}
+
+  .rgp-list{margin:14px 0 0;padding:0;list-style:none;}
+  .rgp-list li{position:relative;margin:0 0 8px;padding:4px 0 4px 22px;font-size:__BODY_SIZE__;}
+  .rgp-list li:last-child{margin-bottom:0;}
+  .rgp-list li::before{content:"";position:absolute;left:4px;top:calc(4px + .6em);width:8px;height:8px;border-radius:50%;background:__COLOR_PRIMARY__;}
+  /* A step that works differently in this region: tint, accent border
+     and a real-text tag, so it never relies on color alone */
+  .rgp-list li.is-diff{padding:10px 12px 10px 14px;border-left:4px solid __COLOR_PRIMARY__;border-radius:0 10px 10px 0;background:color-mix(in srgb,__COLOR_PRIMARY__ 12%,#fff);}
+  .rgp-list li.is-diff::before{display:none;}
+  .rgp-tag{display:flex;width:fit-content;align-items:center;gap:6px;margin:0 0 4px;padding:3px 10px 3px 6px;border-radius:999px;background:color-mix(in srgb,__COLOR_PRIMARY__ 62%,#000);color:#fff;font-size:__CAPTION_SIZE__;font-weight:700;line-height:1.3;}
+  .rgp-tag svg{width:16px;height:16px;flex-shrink:0;display:block;}
+
+  .rgp-callout{display:flex;align-items:flex-start;gap:8px;margin:16px 0 0;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,__COLOR_TEXT__ 5%,#fff);font-size:__BODY_SIZE__;}
+  .rgp-callout svg{width:20px;height:20px;flex-shrink:0;margin-top:2px;color:color-mix(in srgb,__COLOR_TEXT__ 60%,#fff);}
+
+  /* The button sits at the end of the panel's text, so it follows the
+     text's left alignment (same exception as Progressive Step Unlock) */
+  .rgp-btn{display:inline-flex;align-items:center;gap:8px;margin-top:__GAP_BTN_TOP__;background:__BTN_COLOR_PRIMARY__;color:__BTN_COLOR_PRIMARY_TEXT__;border:0;padding:__BTN_PAD__;border-radius:__BTN_RADIUS__;font-size:__BTN_FONT_SIZE__;font-weight:700;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;cursor:pointer;font-family:inherit;min-height:__BTN_MIN_H__;}
+  .rgp-btn svg{width:16px;height:16px;flex-shrink:0;}
+  /* Optional line just above the button, e.g. "For more info, check the guide:" */
+  .rgp-btn-lead{margin:__GAP_BTN_TOP__ 0 8px;font-size:__BODY_SIZE__;}
+  .rgp-btn-lead + .rgp-btn{margin-top:0;}
+  .rgp-btn:focus-visible{outline:3px solid __COLOR_PRIMARY__;outline-offset:3px;}
+  .rgp-btn.is-nolink{opacity:.5;cursor:not-allowed;}
+
+  /* [TBC ...] notes in the text get a highlighter mark, like the
+     storyboards, so they're easy to spot in review */
+  .rgp-tbc{background:#fff1a8;color:inherit;padding:0 2px;border-radius:3px;}
+  .rgp-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+  @media (max-width:520px){
+    .rgp-cards{gap:8px;}
+    .rgp-card{min-height:84px;padding:12px 4px;font-size:__CAPTION_SIZE__;}
+    .rgp-card svg{width:30px;height:30px;}
+    .rgp-panel{padding:16px 16px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .rgp-view.is-playing .rgp-anim{animation:none;}
+    .rgp-view.is-shown{animation:none;}
+    .rgp-card,.rgp-card svg{transition:none;}
+  }
+</style>
+<div class="rgp-note">
+  <svg width="__INSTR_FONT_SIZE__" height="__INSTR_FONT_SIZE__" viewBox="0 0 24 24" fill="none" stroke="__COLOR_INSTRUCTION_TEXT__" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+  <span data-t="blockInstruction"></span>
+</div>
+<div class="rgp">
+  <p class="rgp-prompt" data-t="prompt"></p>
+  <div class="rgp-cards" role="tablist"></div>
+  <p class="rgp-empty" data-t="hint"></p>
+  <div class="rgp-stage" hidden></div>
+  <div class="rgp-sr" aria-live="polite"></div>
+</div>
+</div>
+<script>
+// ======================================================================
+// TRANSLATE HERE
+// Only change the text between the quote marks (" " or ' ') below.
+// Do not change the word before each colon (:) -- that is the label
+// the code uses to find the text, not something a learner sees.
+// Do not delete any commas , or brackets { } [ ].
+// ======================================================================
+var TEXT = {
+  blockInstruction: "Pick your office to see your steps.",
+  prompt: "Where's your office?",
+  // Shown below the cards until an office is picked
+  hint: "Your steps will appear here.",
+  // Shown when you point at a button whose link isn't added yet
+  linkMissing: "Link not added yet",
+  // Screen reader only: read out when an office is picked
+  srPicked: "Showing steps for {label}.",
+  // One entry per office. id: do not translate or change it.
+  //   icon: which picture is on the card (star, leaf or globe).
+  //   diffLabel: the tag on steps that work differently here.
+  //   diffIntro: one line shown above the steps, only when some of
+  //     them work differently. Leave both "" for a region with none.
+  //   bullets: each step. Add  differs: true  to highlight a step that
+  //     works differently in this region.
+  //   note: optional. Leave "" for none.
+  //   button: optional. Leave text "" for no button. lead is an
+  //     optional line just above it ("" for none). url opens in a
+  //     new tab; while url is "" the button shows faded and does nothing.
+  // Every region's panel is complete on its own: never "same as US".
+  regions: [
+    {
+      id: "us",
+      icon: "star",
+      label: "US",
+      diffLabel: "",
+      diffIntro: "",
+      title: "Quick refresher: phone payments",
+      body: "You learned this in Customer Service Basics. The short version:",
+      bullets: [
+        { text: "Open the client's account in Client Connect." },
+        { text: "Check if they're Enrolled or Not Enrolled. That decides your steps." },
+        { text: "Not enrolled? Ask: \u201cCould I enroll you in a secure account?\u201d If they'd rather not, take a single payment." },
+        { text: "When it's paid, print the confirmation as a PDF and upload it to the Contact Log." }
+      ],
+      note: "",
+      // url: Take Client Payments over the Phone Visual Guide
+      button: { lead: "For more info, check the guide:", text: "Client Payments over the Phone", url: "" }
+    },
+    {
+      id: "ca",
+      icon: "leaf",
+      label: "Canada",
+      diffLabel: "Different in Canada",
+      diffIntro: "Billtrust works almost the same in Canada. Watch for the highlighted steps.",
+      title: "Quick refresher: phone payments",
+      body: "You learned this in Customer Service Basics. The short version:",
+      bullets: [
+        { text: "Open the client's account in Client Connect." },
+        { text: "Switch the toggle to Canada first.", differs: true },
+        { text: "Check if they're Enrolled or Not Enrolled. That decides your steps." },
+        { text: "Not enrolled? Ask: \u201cCould I enroll you in a secure account?\u201d If they'd rather not, take a single payment." },
+        { text: "One of the 3 ways to take a payment isn't available in Canada.", differs: true },
+        { text: "When it's paid, print the confirmation as a PDF and upload it to the Contact Log." }
+      ],
+      note: "The online account log-in looks a little different in Canada.",
+      // url: Take Client Payments over the Phone Visual Guide
+      button: { lead: "For more info, check the guide:", text: "Client Payments over the Phone", url: "" }
+    },
+    {
+      id: "uk",
+      icon: "globe",
+      label: "UK/IRE",
+      diffLabel: "",
+      diffIntro: "",
+      title: "Taking a payment over the phone",
+      body: "Billtrust isn't available in the UK and Ireland yet. For now, you take card payments through Worldpay.",
+      bullets: [],
+      note: "",
+      // url: UK Take Client Payments over the Phone Visual Guide
+      button: { lead: "For more info, check the guide:", text: "UK Client Payments over the Phone", url: "" }
+    }
+  ]
+};
+// ======================================================================
+// SETTINGS
+// show: set a region to false to hide its card in this block.
+// storageKey: every Region Picker uses the same key, so they all open
+// to the office the learner picked last. Only change it to keep a block
+// separate from the others.
+// ======================================================================
+var CONFIG = {
+  show: { us: __RGP_SHOW_US__, ca: __RGP_SHOW_CA__, uk: __RGP_SHOW_UK__ },
+  storageKey: "acorn-region"
+};
+// ======================================================================
+// DO NOT EDIT BELOW THIS LINE
+// ======================================================================
+(function(){
+  var root=document.currentScript.previousElementSibling;
+  function notifyRiseHeight(){
+    var h=document.documentElement.scrollHeight;
+    if(window.parent && window.parent!==window){
+      window.parent.postMessage({type:'setHeight',height:h},'*');
+    }
+  }
+  window.addEventListener('load', notifyRiseHeight);
+  new ResizeObserver(notifyRiseHeight).observe(document.body);
+  var __bi=root.querySelector('[data-t="blockInstruction"]'); if(__bi) __bi.textContent = TEXT.blockInstruction;
+  root.querySelectorAll('[data-t]').forEach(function(el){
+    var key=el.getAttribute('data-t');
+    if(key!=='blockInstruction' && TEXT[key]!==undefined) el.textContent = TEXT[key];
+  });
+  var RISE_COMPLETE_ON = __RISE_COMPLETE_ON__;
+  var riseSent = false;
+  function sendRiseCompletion(){
+    if(!RISE_COMPLETE_ON || riseSent) return;
+    riseSent = true;
+    try{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({ type: 'complete' }, '*');
+      }
+    }catch(e){}
+  }
+  // Saving can fail (private browsing, a locked-down iframe): the block
+  // still works, it just won't remember the pick.
+  function safeGet(key){ try{ return localStorage.getItem(key); }catch(e){ return null; } }
+  function safeSet(key, value){ try{ localStorage.setItem(key, value); }catch(e){} }
+
+  var ICONS = {
+    star: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.83 5.74 6.33.92-4.58 4.47 1.08 6.3L12 17.05l-5.66 2.98 1.08-6.3L2.84 9.26l6.33-.92z"/></svg>',
+    leaf: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l1.9 3.7c.2.4.6.4.9.2l1.4-.8-.6 4.6c-.1.6.5 1 1 .6l1.9-1.7.4 1.3c.1.3.4.5.7.4l2.6-.6-.9 2.6c-.1.3 0 .6.3.8l1 .5-4.2 3.5c-.4.3-.2.9.3.9l.7.1-.4 1.5c-.1.3-.4.4-.7.4L13 18.8l.3 3.7h-2.6l.3-3.7-4.2.8c-.3 0-.6-.1-.7-.4l-.4-1.5.7-.1c.5 0 .7-.6.3-.9L2.5 13.2l1-.5c.3-.2.4-.5.3-.8l-.9-2.6 2.6.6c.3.1.6-.1.7-.4l.4-1.3 1.9 1.7c.5.4 1.1 0 1-.6l-.6-4.6 1.4.8c.3.2.7.1.9-.2z"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><path d="M4.2 6.8h15.6M4.2 17.2h15.6"/></svg>'
+  };
+  var INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+  var EXTERNAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><line x1="20" y1="4" x2="11" y2="13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+
+  var tablist = root.querySelector('.rgp-cards');
+  var stage = root.querySelector('.rgp-stage');
+  var empty = root.querySelector('.rgp-empty');
+  var sr = root.querySelector('.rgp-sr');
+  var prompt = root.querySelector('.rgp-prompt');
+  var uid = 'rgp' + Math.random().toString(36).slice(2, 8);
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text !== undefined) e.textContent = text;
+    return e;
+  }
+  // Text with any [TBC ...] parts wrapped in a highlighter mark. Built
+  // from text nodes, never innerHTML, so the copy can hold any character.
+  function richText(parent, text){
+    var re = /\[TBC[^\]]*\]/g, last = 0, m;
+    while((m = re.exec(text))){
+      if(m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      parent.appendChild(el('mark', 'rgp-tbc', m[0]));
+      last = m.index + m[0].length;
+    }
+    if(last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+    return parent;
+  }
+  function anim(e, i){ e.classList.add('rgp-anim'); e.style.setProperty('--i', i); return e; }
+
+  // Only the regions this block shows
+  var regions = TEXT.regions.filter(function(r){ return CONFIG.show[r.id] !== false; });
+  tablist.style.setProperty('--n', regions.length);
+  prompt.id = uid + '-prompt';
+  tablist.setAttribute('aria-labelledby', prompt.id);
+
+  var tabs = [], panels = [], cur = -1;
+  regions.forEach(function(r, i){
+    var tab = el('button', 'rgp-card');
+    tab.type = 'button';
+    tab.id = uid + '-tab-' + i;
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-selected', 'false');
+    tab.setAttribute('aria-controls', uid + '-panel-' + i);
+    tab.tabIndex = i === 0 ? 0 : -1;
+    tab.innerHTML = ICONS[r.icon] || ICONS.globe;
+    tab.appendChild(el('span', 'rgp-card-label', r.label));
+    tab.addEventListener('click', function(){ select(i, true); });
+    tablist.appendChild(tab);
+    tabs.push(tab);
+
+    var view = el('div', 'rgp-view');
+    var p = el('div', 'rgp-panel');
+    p.id = uid + '-panel-' + i;
+    p.setAttribute('role', 'tabpanel');
+    p.setAttribute('aria-labelledby', tab.id);
+    p.tabIndex = 0;
+    var n = 0;
+    p.appendChild(anim(richText(el('p', 'rgp-title'), r.title), n++));
+    if(r.body) p.appendChild(anim(richText(el('p', 'rgp-body'), r.body), n++));
+    var bullets = r.bullets || [];
+    var anyDiff = bullets.some(function(b){ return b.differs; });
+    if(anyDiff && r.diffIntro){
+      var intro = anim(el('p', 'rgp-diff-intro'), n++);
+      intro.innerHTML = ICONS[r.icon] || ICONS.globe;
+      intro.appendChild(richText(el('span'), r.diffIntro));
+      p.appendChild(intro);
+    }
+    if(bullets.length){
+      var ul = el('ul', 'rgp-list');
+      bullets.forEach(function(b){
+        var li = anim(el('li'), n++);
+        if(b.differs){
+          li.className += ' is-diff';
+          if(r.diffLabel){
+            var tag = el('span', 'rgp-tag');
+            tag.innerHTML = ICONS[r.icon] || ICONS.globe;
+            tag.appendChild(el('span', '', r.diffLabel));
+            li.appendChild(tag);
+          }
+        }
+        richText(li, b.text);
+        ul.appendChild(li);
+      });
+      p.appendChild(ul);
+    }
+    if(r.note){
+      var note = anim(el('p', 'rgp-callout'), n++);
+      note.innerHTML = INFO;
+      note.appendChild(richText(el('span'), r.note));
+      p.appendChild(note);
+    }
+    if(r.button && r.button.text){
+      var wrap = anim(el('div'), n++);
+      if(r.button.lead) wrap.appendChild(richText(el('p', 'rgp-btn-lead'), r.button.lead));
+      var a = el('a', 'rgp-btn');
+      a.appendChild(el('span', '', r.button.text));
+      a.insertAdjacentHTML('beforeend', EXTERNAL);
+      if(r.button.url){
+        a.href = r.button.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      } else {
+        a.className += ' is-nolink';
+        a.setAttribute('role', 'link');
+        a.setAttribute('aria-disabled', 'true');
+        a.title = TEXT.linkMissing;
+        a.addEventListener('click', function(e){ e.preventDefault(); });
+      }
+      wrap.appendChild(a);
+      p.appendChild(wrap);
+    }
+    view.appendChild(p);
+    stage.appendChild(view);
+    panels.push(view);
+  });
+
+  // Show one region's panel. save: also remember it for the other blocks.
+  function select(i, save, quiet){
+    if(i < 0 || i >= regions.length) return;
+    var changed = i !== cur;
+    cur = i;
+    empty.hidden = true;
+    stage.hidden = false;
+    tabs.forEach(function(t, k){
+      t.setAttribute('aria-selected', k === i ? 'true' : 'false');
+      t.tabIndex = k === i ? 0 : -1;
+    });
+    panels.forEach(function(v, k){
+      v.classList.toggle('is-shown', k === i);
+      if(changed) v.classList.remove('is-playing');
+    });
+    if(changed && !quiet){ void panels[i].offsetWidth; panels[i].classList.add('is-playing'); }
+    if(save) safeSet(CONFIG.storageKey, regions[i].id);
+    if(changed && !quiet){
+      sr.textContent = '';
+      var label = regions[i].label;
+      setTimeout(function(){ sr.textContent = TEXT.srPicked.replace('{label}', label); }, 60);
+    }
+    // Seeing any region's steps completes the block
+    sendRiseCompletion();
+    notifyRiseHeight();
+  }
+  function indexOfId(id){
+    for(var k = 0; k < regions.length; k++){ if(regions[k].id === id) return k; }
+    return -1;
+  }
+
+  // Arrow keys move between the cards and show that region (tabs pattern)
+  tablist.addEventListener('keydown', function(e){
+    var i = tabs.indexOf(document.activeElement);
+    if(i < 0) return;
+    var next = -1;
+    if(e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % tabs.length;
+    else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + tabs.length) % tabs.length;
+    else if(e.key === 'Home') next = 0;
+    else if(e.key === 'End') next = tabs.length - 1;
+    if(next < 0) return;
+    e.preventDefault();
+    tabs[next].focus();
+    select(next, true);
+  });
+
+  // Open to the office picked last time (in this block or any other)
+  var saved = indexOfId(safeGet(CONFIG.storageKey));
+  if(saved >= 0) select(saved, false, true);
+  // Another Region Picker on the page changed the pick: follow it
+  window.addEventListener('storage', function(e){
+    if(e.key !== CONFIG.storageKey) return;
+    var k = indexOfId(e.newValue);
+    if(k >= 0 && k !== cur) select(k, false);
+  });
+})();
+</script>
+</template>
+
 <template id="src-acknowledge-signoff">
 <!--
 ======================================================================
@@ -11302,6 +11718,7 @@ const BLOCKS = [
   {id:'coin-sides', name:'Two-Sided Coin', cat:'cs', img:false, desc:'One coin, two faces, like the Billing and Receipts tabs. Tap to flip it; the panel below shows what the face-up side is for plus a worked example. Once both sides are seen, a summary shows they lead to the same answer.', verified:false},
   {id:'cs-road-trip', name:'Road Trip Timeline', cat:'cs', img:false, desc:'Day-by-day timeline with a small pickup truck on a quiet road beside it. Tap Next stop and the truck drives to the next stop, which then fills in. Reaching the last stop completes the block. Built for the invoice\'s Day 0 to Day 2 trip.', verified:false},
   {id:'cs-actions-menu', name:'Actions Menu Explorer', cat:'cs', img:false, desc:'A mock Manage Transactions screen with a working Actions dropdown. Pick an option and the screen explains it, with a small example window of what it opens. Each option gets a tick once explored; exploring all of them completes the block.', verified:false},
+  {id:'region-picker', name:'Region Picker', cat:'cs', img:false, desc:'"Where\'s your office?" Three big cards (US, Canada, UK/IRE); tap one and only that region\'s steps show below. Steps that work differently in a region are highlighted with a tag. The pick is remembered, so every Region Picker in the course opens to the same office. Hide a region with the toggles on the card.', verified:false},
   {id:'acknowledge-signoff', name:'Acknowledgment Sign-off', cat:'compliance', img:false, desc:'Type your name and check a box to sign a statement, with a dated confirmation. A pattern Rise has never offered natively.', verified:false},
   {id:'stat-chart', name:'Stat Comparison Chart', cat:'data', img:false, desc:'Animated horizontal bar chart comparing several data points, values count up as they scroll into view. Rise has no native charting.', verified:false},
   {id:'chat-scenario', name:'Chat Scenario Simulator', cat:'decision', img:false, desc:'Texting-style conversation that reveals on tap, ending in a reply choice with branching feedback. A different feel from Rise\'s static Scenario block.', verified:false},
@@ -11958,6 +12375,7 @@ const BLOCK_DEFAULTS = {
   'coin-sides':            { width: 760 },
   'cs-road-trip':          { width: 760 },
   'cs-actions-menu':       { width: 760 },
+  'region-picker':         { width: 760 },
 };
 function blockDefault(block, key, fallback){
   const entry = BLOCK_DEFAULTS[block.id];
@@ -12282,7 +12700,10 @@ const RISE_COMPLETION_BLOCKS = new Set([
   'hotspot-id', 'scroll-timeline', 'step-accordion',
   'flip-card-grid', 'horizontal-timeline', 'card-deck', 'glossary-wall', 'glossary-cloud',
   'comparison-tabs', 'spin-wheel', 'expanding-stat', 'scratch-card',
-  'coin-sides', 'cs-road-trip', 'cs-actions-menu'
+  'coin-sides', 'cs-road-trip', 'cs-actions-menu',
+  // Region Picker: fires as soon as any office's steps are showing (also
+  // when it opens to an office saved by an earlier Region Picker).
+  'region-picker'
 ]);
 
 // Blocks whose numbered scale can swap to theme List Icons instead of plain
@@ -12354,6 +12775,15 @@ const YAH_HERE_OPTIONS = [
 ];
 let yahHere = {}; // block.id -> area key, default 'invoice'
 function getYahHere(block){ return yahHere[block.id] || 'invoice'; }
+// Region Picker (Customer Service): one on/off toggle per office card,
+// baked into the copied code as CONFIG.show. All on by default (missing
+// key = on). At least one stays on: the last one can't be turned off.
+const RGP_BLOCKS = new Set(['region-picker']);
+const RGP_REGIONS = [
+  {v:'us', l:'US'}, {v:'ca', l:'Canada'}, {v:'uk', l:'UK/IRE'},
+];
+let rgpShow = {}; // block.id -> { us, ca, uk } booleans
+function isRgpShown(block, key){ const m = rgpShow[block.id]; return !m || m[key] !== false; }
 // End of Lesson: Up Next -- style, icon, entrance and down-pointer
 // pickers on the card, baked into the copied code's CONFIG. Same
 // "block.id -> value, missing key = default" convention as the divider.
@@ -12742,6 +13172,9 @@ function substitute(raw, block){
     .replaceAll('__FG_PALETTE_ON__', isCardPaletteOnFor(block) ? 'true' : 'false')
     .replaceAll('__CHAT_STYLE__', getChatStyle(block))
     .replaceAll('__YAH_HERE__', getYahHere(block))
+    .replaceAll('__RGP_SHOW_US__', isRgpShown(block, 'us') ? 'true' : 'false')
+    .replaceAll('__RGP_SHOW_CA__', isRgpShown(block, 'ca') ? 'true' : 'false')
+    .replaceAll('__RGP_SHOW_UK__', isRgpShown(block, 'uk') ? 'true' : 'false')
     .replaceAll('__LEND_STYLE__', getLeStyle(block))
     .replaceAll('__LEND_ICON__', getLeIcon(block))
     .replaceAll('__LEND_ANIM__', getLeAnim(block))
@@ -13236,6 +13669,8 @@ function buildCard(b){
   const curChatStyle = getChatStyle(b);
   const hasYahHere = YAH_HERE_BLOCKS.has(b.id);
   const curYahHere = getYahHere(b);
+  const hasRgp = RGP_BLOCKS.has(b.id);
+  const rgpOnCount = hasRgp ? RGP_REGIONS.filter(r => isRgpShown(b, r.v)).length : 0;
   const hasLessonEnd = LESSON_END_BLOCKS.has(b.id);
   const isChatFollowUps = !!chatFollowUps[b.id];
   const curChatMsgCount = getChatMsgCount(b);
@@ -13396,6 +13831,14 @@ function buildCard(b){
         </select>
         <button class="mini-toggle${leLabelOn[b.id] !== false ? ' on' : ''}" data-role="le-label" title="Show the small &quot;Lesson complete&quot; label above the heading (baked into the copied code, on by default)">Label</button>
         <button class="mini-toggle${leHeadingOn[b.id] !== false ? ' on' : ''}" data-role="le-heading" title="Show the bold &quot;Up next&quot; heading. Turn off for just the icon and your 1 or 2 sentences (baked into the copied code, on by default)">Heading</button>` : ''}
+        ${hasRgp ? `<div class="toggle-group">
+          ${RGP_REGIONS.map(r => {
+            const on = isRgpShown(b, r.v);
+            const locked = on && rgpOnCount === 1;
+            return `<button class="mini-toggle${on ? ' on' : ''}" data-role="rgp-show" data-region="${r.v}"${locked ? ' disabled' : ''} title="${locked ? 'At least one office has to stay on' : `Show or hide the ${r.l} card in this block (baked into the copied code as CONFIG.show.${r.v}, on by default)`}">${r.l}</button>`;
+          }).join('')}
+        </div>
+        <button class="mini-toggle" data-role="rgp-forget" title="Region Picker remembers the office picked last in this browser (key &quot;acorn-region&quot;). Click to forget it and see the first-visit view again. Only affects this browser; nothing in the copied code changes.">Forget pick</button>` : ''}
         ${hasYahHere ? `<select class="mini-select" data-role="yah-here" title="Which box is highlighted as &quot;You are here&quot; (baked into the copied code as CONFIG.youAreHere)">
           ${dividerOptionsHTML(YAH_HERE_OPTIONS, curYahHere)}
         </select>` : ''}
@@ -13629,6 +14072,24 @@ function buildCard(b){
         map[b.id] = map[b.id] === false;
         card.replaceWith(buildCard(b));
       });
+    });
+  }
+
+  if(hasRgp){
+    card.querySelectorAll('[data-role="rgp-show"]').forEach(btn => {
+      btn.addEventListener('click', ()=>{
+        const key = btn.dataset.region;
+        const m = Object.assign({}, rgpShow[b.id]);
+        const on = isRgpShown(b, key);
+        if(on && rgpOnCount === 1) return;
+        m[key] = !on;
+        rgpShow[b.id] = m;
+        card.replaceWith(buildCard(b));
+      });
+    });
+    card.querySelector('[data-role="rgp-forget"]').addEventListener('click', ()=>{
+      try{ localStorage.removeItem('acorn-region'); }catch(e){}
+      card.replaceWith(buildCard(b));
     });
   }
 
