@@ -7488,14 +7488,9 @@ Change CONFIG.youAreHere below to light up a different area per course.
 
   .yah-map{display:flex; flex-direction:column; gap:18px; padding-top:12px;}
 
-  .yah-flow{display:grid; grid-template-columns:1fr 40px 1fr 40px 1fr 32px 1fr; align-items:stretch;}
+  .yah-flow{display:grid; grid-template-columns:1fr 32px 1fr 32px 1fr 32px 1fr; align-items:stretch;}
   .yah-col{display:flex; align-items:center;}
   .yah-col > .yah-node{width:100%;}
-  .yah-lanes{display:grid; grid-template-rows:1fr 1fr;}
-  /* Padding (not gap) between lanes keeps each lane's center at exactly
-     25% / 75% of the column, which is where the connector curves land. */
-  .yah-lane{display:flex; align-items:center; padding:7px 0;}
-  .yah-lane > .yah-node{width:100%;}
 
   .yah-conn{width:100%; height:100%; display:block; overflow:visible;}
   .yah-conn-v{display:none;}
@@ -7505,8 +7500,8 @@ Change CONFIG.youAreHere below to light up a different area per course.
   @keyframes yah-flow{to{stroke-dashoffset:-16;}}
   /* Connectors draw in after the boxes have landed, one after another in
      reading order (--d per connector). A clip-path wipe rather than a
-     stroke-dashoffset draw, so the dashed "other ways" line and the
-     moving flow dashes reveal the same way as the solid ones. Negative
+     stroke-dashoffset draw, so the moving flow dashes reveal the same
+     way as the solid line under them. Negative
      inset at rest so round line caps at the edges aren't clipped. */
   .yah-conn-h{animation:yah-draw-h .45s ease-out both; animation-delay:var(--d, 0s);}
   .yah-conn-v{animation:yah-draw-v .45s ease-out both; animation-delay:var(--d, 0s);}
@@ -7522,7 +7517,7 @@ Change CONFIG.youAreHere below to light up a different area per course.
   .yah-icon{width:40px; height:40px; color:var(--yah-faint); flex-shrink:0;}
   .yah-icon svg{width:100%; height:100%; display:block;}
   .yah-name{font-size:__BODY_SIZE__; font-weight:700; line-height:1.25; color:var(--yah-ink);}
-  /* Small "Module N" label above each course title. */
+  /* Small "Course N" label above each course title. */
   .yah-module{font-size:__CAPTION_SIZE__; font-weight:700; letter-spacing:.06em; text-transform:uppercase; line-height:1.2; color:var(--yah-muted);}
   .yah-module:empty{display:none;}
 
@@ -7572,18 +7567,6 @@ Change CONFIG.youAreHere below to light up a different area per course.
   }
   @keyframes yah-pulse{0%{opacity:.7; transform:scale(1);} 100%{opacity:0; transform:scale(1.12);}}
   .yah-map.has-here .yah-node:not(.is-here), .yah-map.has-here .yah-pill:not(.is-here){opacity:.78;}
-  /* Not covered in the program (Other ways to pay): shown so learners know
-     it exists, but greyed out with a dashed outline and a dashed, still
-     line so it reads as "a way money moves" rather than a course. */
-  /* The grey is set with plain grey colors, not just opacity: the rise-in
-     animation ends at opacity 1 and (fill-mode both) keeps it there, which
-     overrode the old opacity:.55 and left this box looking like the rest.
-     It gets its own rise-in that ends at .6 for the same reason. */
-  .yah-map .yah-node.is-out, .yah-map.has-here .yah-node.is-out{opacity:.6; background:#eeeff1; border:1.5px dashed #9a9ea6; box-shadow:none; filter:grayscale(1);}
-  .yah-map .yah-node.is-out .yah-name, .yah-map .yah-node.is-out .yah-module, .yah-map .yah-node.is-out .yah-icon{color:#8a8e96;}
-  .yah-node.is-out.yah-in{animation-name:yah-rise-out;}
-  @keyframes yah-rise-out{from{opacity:0; transform:translateY(10px);} to{opacity:.6; transform:none;}}
-  .yah-conn .base.is-out{stroke:#c4c6cc; stroke-dasharray:3 4;}
 
   .yah-pin{
     position:absolute; top:-15px; left:50%; transform:translateX(-50%);
@@ -7606,13 +7589,11 @@ Change CONFIG.youAreHere below to light up a different area per course.
   .yah-node.is-here.yah-in{animation-name:yah-rise-here;}
   @keyframes yah-rise-here{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(-3px);}}
 
-  /* Narrow: stack top to bottom, the two lanes side by side */
+  /* Narrow: stack top to bottom */
   @media (max-width:720px){
-    .yah-flow{grid-template-columns:1fr; grid-template-rows:auto 40px auto 40px auto 32px auto;}
+    .yah-flow{grid-template-columns:1fr; grid-template-rows:auto 32px auto 32px auto 32px auto;}
     .yah-col{justify-content:center;}
     .yah-col > .yah-node{width:auto; min-width:min(260px, 100%);}
-    .yah-lanes{grid-template-rows:none; grid-template-columns:1fr 1fr;}
-    .yah-lane{padding:0 6px; align-items:stretch;}
     .yah-conn-h{display:none;}
     .yah-conn-v{display:block;}
     .yah-node{padding:18px 10px 12px;}
@@ -7640,39 +7621,26 @@ Change CONFIG.youAreHere below to light up a different area per course.
         </div>
       </div>
       <div class="yah-col">
-        <svg class="yah-conn yah-conn-h" style="--d:1.3s" viewBox="0 0 60 100" preserveAspectRatio="none">
-          <path class="base" d="M0 50 C30 50 30 25 60 25"/><path class="base is-out" pathLength="100" d="M0 50 C30 50 30 75 60 75"/>
-          <path class="flow" pathLength="100" d="M0 50 C30 50 30 25 60 25"/>
+        <svg class="yah-conn yah-conn-h" style="--d:1.3s" viewBox="0 0 40 100" preserveAspectRatio="none">
+          <path class="base" d="M0 50 L40 50"/><path class="flow" pathLength="100" d="M0 50 L40 50"/>
         </svg>
         <svg class="yah-conn yah-conn-v" style="--d:1.3s" viewBox="0 0 100 40" preserveAspectRatio="none">
-          <path class="base" d="M50 0 C50 20 25 20 25 40"/><path class="base is-out" pathLength="100" d="M50 0 C50 20 75 20 75 40"/>
-          <path class="flow" pathLength="100" d="M50 0 C50 20 25 20 25 40"/>
+          <path class="base" d="M50 0 L50 40"/><path class="flow" pathLength="100" d="M50 0 L50 40"/>
         </svg>
       </div>
-      <div class="yah-lanes">
-        <div class="yah-lane">
-          <div class="yah-node yah-in" style="--d:.52s" data-area="billtrust">
-            <span class="yah-icon" data-icon="phone"></span>
-            <span class="yah-module" data-module="billtrust"></span>
-            <span class="yah-name" data-label="billtrust"></span>
-          </div>
-        </div>
-        <div class="yah-lane">
-          <div class="yah-node yah-in is-out" style="--d:.6s" data-area="otherways">
-            <span class="yah-icon" data-icon="bank"></span>
-            <span class="yah-module" data-module="otherways"></span>
-            <span class="yah-name" data-label="otherways"></span>
-          </div>
+      <div class="yah-col">
+        <div class="yah-node yah-in" style="--d:.55s" data-area="billtrust">
+          <span class="yah-icon" data-icon="phone"></span>
+          <span class="yah-module" data-module="billtrust"></span>
+          <span class="yah-name" data-label="billtrust"></span>
         </div>
       </div>
       <div class="yah-col">
-        <svg class="yah-conn yah-conn-h" style="--d:1.65s" viewBox="0 0 60 100" preserveAspectRatio="none">
-          <path class="base" d="M0 25 C30 25 30 50 60 50"/><path class="base is-out" pathLength="100" d="M0 75 C30 75 30 50 60 50"/>
-          <path class="flow" pathLength="100" d="M0 25 C30 25 30 50 60 50"/>
+        <svg class="yah-conn yah-conn-h" style="--d:1.65s" viewBox="0 0 40 100" preserveAspectRatio="none">
+          <path class="base" d="M0 50 L40 50"/><path class="flow" pathLength="100" d="M0 50 L40 50"/>
         </svg>
         <svg class="yah-conn yah-conn-v" style="--d:1.65s" viewBox="0 0 100 40" preserveAspectRatio="none">
-          <path class="base" d="M25 0 C25 20 50 20 50 40"/><path class="base is-out" pathLength="100" d="M75 0 C75 20 50 20 50 40"/>
-          <path class="flow" pathLength="100" d="M25 0 C25 20 50 20 50 40"/>
+          <path class="base" d="M50 0 L50 40"/><path class="flow" pathLength="100" d="M50 0 L50 40"/>
         </svg>
       </div>
       <div class="yah-col">
@@ -7728,12 +7696,12 @@ Change CONFIG.youAreHere below to light up a different area per course.
 // WHICH BOX IS HIGHLIGHTED ("You are here")
 // Set by the picker on this block's card in the library, or change the
 // word in quotes by hand. Pick one of these:
-//   "invoice"            Module 1  Lifecycle of an Invoice
-//   "billtrust"          Module 2  Billtrust Payments
-//   "recorded"           Module 3  Oracle - Receipts
-//   "reports"            Module 4  Power BI
-//   "commercialWhy"      Module 5  Commercial Accounts: Why It Matters
-//   "commercialDetails"  Module 6  Commercial Accounts: Getting the Details Right
+//   "invoice"            Course 1  Lifecycle of an Invoice
+//   "billtrust"          Course 2  How Clients Pay
+//   "recorded"           Course 3  Oracle - Receipts
+//   "reports"            Course 4  Power BI
+//   "commercialWhy"      Course 5  Commercial Accounts: Why It Matters
+//   "commercialDetails"  Course 6  Commercial Accounts: Getting the Details Right
 // ----------------------------------------------------------------------
 var CONFIG = { youAreHere: "__YAH_HERE__" };
 var TEXT = {
@@ -7741,21 +7709,19 @@ var TEXT = {
   commercialTitle: "Commercial accounts",
   // Under the title: commercial isn't a separate step, it's the same flow.
   commercialNote: "Same flow, commercial clients",
-  sr: "Program map. You are here: {module}, {title}. Module 1, Lifecycle of an Invoice, covers how a work order becomes an invoice. Module 2, Billtrust Payments, covers clients who pay in Billtrust. Non-Billtrust payments, such as check, EFT and ACH, are not covered in this program. Module 3, Oracle Receipts, covers recording the payment, and Module 4, Power BI, covers reports. Modules 5 and 6 cover commercial accounts, which follow the same flow."
+  sr: "Program map. You are here: {course}, {title}. Course 1, Lifecycle of an Invoice, covers how a work order becomes an invoice. Course 2, How Clients Pay, covers how clients pay their invoices. Course 3, Oracle Receipts, covers recording the payment, and Course 4, Power BI, covers reports. Courses 5 and 6 cover commercial accounts, which follow the same flow."
 };
-// The words in each box. module = the small label on top. title = the
-// course title, shown big. Non-Billtrust payments isn't a module in this
-// program, so its module is left empty ("") and only the title shows.
+// The words in each box. course = the small label on top. title = the
+// course title, shown big.
 // The two Commercial boxes sit under the "Commercial accounts" heading,
 // so their title leaves out "Commercial Accounts:".
 var AREAS = {
-  invoice:    { module: "Module 1", title: "Lifecycle of an Invoice" },
-  billtrust:  { module: "Module 2", title: "Billtrust Payments" },
-  otherways:  { module: "",         title: "Non-Billtrust Payments" },
-  recorded:   { module: "Module 3", title: "Oracle – Receipts" },
-  reports:    { module: "Module 4", title: "Power BI" },
-  commercialWhy:     { module: "Module 5", title: "Why It Matters" },
-  commercialDetails: { module: "Module 6", title: "Getting the Details Right" }
+  invoice:    { course: "Course 1", title: "Lifecycle of an Invoice" },
+  billtrust:  { course: "Course 2", title: "How Clients Pay" },
+  recorded:   { course: "Course 3", title: "Oracle – Receipts" },
+  reports:    { course: "Course 4", title: "Power BI" },
+  commercialWhy:     { course: "Course 5", title: "Why It Matters" },
+  commercialDetails: { course: "Course 6", title: "Getting the Details Right" }
 };
 // ======================================================================
 // DO NOT EDIT BELOW THIS LINE
@@ -7774,7 +7740,6 @@ var AREAS = {
   var ICONS = {
     clipboard: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="7" width="22" height="28" rx="3"/><rect x="15" y="4" width="10" height="6" rx="2" fill="currentColor" fill-opacity=".18"/><line x1="14" y1="17" x2="26" y2="17"/><line x1="14" y1="23" x2="26" y2="23"/><line x1="14" y1="29" x2="21" y2="29"/></svg>',
     phone:     '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="4" width="18" height="32" rx="4"/><line x1="18" y1="8" x2="22" y2="8"/><rect x="14.5" y="21" width="11" height="6" rx="3" fill="currentColor" fill-opacity=".25"/><line x1="15" y1="15" x2="25" y2="15"/></svg>',
-    bank:      '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 11 25 5 34 11"/><line x1="18" y1="13" x2="18" y2="19"/><line x1="25" y1="13" x2="25" y2="19"/><line x1="32" y1="13" x2="32" y2="19"/><rect x="5" y="20" width="26" height="14" rx="2.5"/><line x1="9" y1="25" x2="19" y2="25"/><path d="M19 30 c2 -3 3 2 5 -1 s2 1 3 0"/></svg>',
     paid:      '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="28" height="18" rx="2.5"/><line x1="8" y1="16" x2="18" y2="16"/><line x1="8" y1="22" x2="14" y2="22"/><circle cx="28" cy="27" r="8" fill="currentColor" fill-opacity=".18"/><polyline points="24.5 27 27 29.5 31.5 24.5"/></svg>',
     chart:     '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="34" x2="35" y2="34"/><rect x="8" y="22" width="5" height="12" rx="1"/><rect x="16" y="15" width="5" height="19" rx="1"/><rect x="24" y="19" width="5" height="15" rx="1"/><circle cx="31" cy="10" r="6"/><polyline points="31 7 31 10 33 11.5"/></svg>',
     office:    '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="6" width="22" height="29" rx="2"/><line x1="14" y1="12" x2="17" y2="12"/><line x1="23" y1="12" x2="26" y2="12"/><line x1="14" y1="18" x2="17" y2="18"/><line x1="23" y1="18" x2="26" y2="18"/><line x1="14" y1="24" x2="17" y2="24"/><line x1="23" y1="24" x2="26" y2="24"/><rect x="17" y="29" width="6" height="6"/></svg>'
@@ -7782,13 +7747,13 @@ var AREAS = {
   var PIN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 
   var here = AREAS[CONFIG.youAreHere] ? CONFIG.youAreHere : 'invoice';
-  function fill(s){ return s.replace('{module}', AREAS[here].module).replace('{title}', AREAS[here].title); }
+  function fill(s){ return s.replace('{course}', AREAS[here].course).replace('{title}', AREAS[here].title); }
   root.querySelectorAll('[data-t]').forEach(function(el){
     var key=el.getAttribute('data-t');
     if(TEXT[key]!==undefined) el.textContent = fill(TEXT[key]);
   });
   root.querySelectorAll('[data-label]').forEach(function(el){ el.textContent = AREAS[el.getAttribute('data-label')].title; });
-  root.querySelectorAll('[data-module]').forEach(function(el){ el.textContent = AREAS[el.getAttribute('data-module')].module; });
+  root.querySelectorAll('[data-module]').forEach(function(el){ el.textContent = AREAS[el.getAttribute('data-module')].course; });
   root.querySelectorAll('[data-icon]').forEach(function(el){ el.innerHTML = ICONS[el.getAttribute('data-icon')]; });
   root.querySelector('[data-sr]').textContent = fill(TEXT.sr);
 
@@ -8597,7 +8562,7 @@ block.
   /* View Image: a paper invoice */
   .acm-paper{padding:12px 14px;border:1px solid #eceef1;border-radius:4px;background:linear-gradient(#fff,#fafbfc);box-shadow:0 1px 3px rgba(0,0,0,.06);}
   .acm-paper-title{margin:0 0 8px;font-weight:800;letter-spacing:.2em;color:color-mix(in srgb,__COLOR_PRIMARY__ 60%,#000);}
-  /* Accounting / Installments: small tables */
+  /* Accounting: small table */
   .acm-table{width:100%;border-collapse:collapse;}
   .acm-table th{padding:0 0 6px;text-align:left;font-size:__CAPTION_SIZE__;font-weight:700;color:#6b7078;border-bottom:1px solid #e4e6ea;}
   .acm-table td{padding:6px 0;border-bottom:1px dashed #e4e6ea;}
@@ -8679,7 +8644,7 @@ var TEXT = {
   blockInstruction: "Open the Actions menu and try each option.",
   // The mock screen's header
   screenLabel: "Manage Transactions",
-  screenTitle: "Invoice 100245",
+  screenTitle: "Invoice 314",
   actionsBtn: "Actions",
   doneBtn: "Done",
   // Shown before any option is picked
@@ -8703,7 +8668,7 @@ var TEXT = {
       desc: "A copy of the invoice, just like the client sees it.",
       kind: "doc",
       title: "INVOICE",
-      rows: [["Invoice", "100245"], ["Date", "Mar 1"], ["Pruning, 3 oaks", "$1,200.00"]],
+      rows: [["Invoice", "314"], ["Date", "Mar 1"], ["Pruning, 3 oaks", "$1,200.00"]],
       total: ["Amount due", "$1,200.00"]
     },
     {
@@ -8719,13 +8684,6 @@ var TEXT = {
       kind: "table",
       head: ["Account", "Debit", "Credit"],
       rows: [["Receivable", "1,200.00", ""], ["Revenue", "", "1,200.00"]]
-    },
-    {
-      label: "View Installments",
-      desc: "Only for invoices split into smaller payments. Shows each due date and amount.",
-      kind: "table",
-      head: ["Due date", "Amount"],
-      rows: [["Apr 1", "$400.00"], ["May 1", "$400.00"], ["Jun 1", "$400.00"]]
     },
     {
       label: "View Transaction Activities",
@@ -12383,16 +12341,14 @@ const CHAT_STYLES = [
 // You Are Here banner (Customer Service): which box is lit up and pinned.
 // Picked from a dropdown on the card and baked into the copied code as
 // CONFIG.youAreHere, so each course just picks its own box and copies.
-// "Non-Billtrust Payments" is left out on purpose: it isn't covered by
-// any course, so it's never "you are here".
 const YAH_HERE_BLOCKS = new Set(['cs-you-are-here']);
 const YAH_HERE_OPTIONS = [
-  {v:'invoice', l:'Here: Module 1, Lifecycle of an Invoice'},
-  {v:'billtrust', l:'Here: Module 2, Billtrust Payments'},
-  {v:'recorded', l:'Here: Module 3, Oracle Receipts'},
-  {v:'reports', l:'Here: Module 4, Power BI'},
-  {v:'commercialWhy', l:'Here: Module 5, Commercial, Why It Matters'},
-  {v:'commercialDetails', l:'Here: Module 6, Commercial, Getting the Details Right'},
+  {v:'invoice', l:'Here: Course 1, Lifecycle of an Invoice'},
+  {v:'billtrust', l:'Here: Course 2, How Clients Pay'},
+  {v:'recorded', l:'Here: Course 3, Oracle Receipts'},
+  {v:'reports', l:'Here: Course 4, Power BI'},
+  {v:'commercialWhy', l:'Here: Course 5, Commercial, Why It Matters'},
+  {v:'commercialDetails', l:'Here: Course 6, Commercial, Getting the Details Right'},
 ];
 let yahHere = {}; // block.id -> area key, default 'invoice'
 function getYahHere(block){ return yahHere[block.id] || 'invoice'; }
