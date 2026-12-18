@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Clients Pay Storyboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a storyboard binder. Sticky tab strip = Rise pages; each page is a stack of block cards with a copy-ready code block. */
+:root{
+  --bg:#eef1ef; --surface:#ffffff; --ink:#18221d; --muted:#56635c; --line:#d5ddd8;
+  --accent:#2c6a4c; --accent-soft:#e1efe7; --code-bg:#f4f7f5;
+  --must:#a8321f; --must-soft:#fbe9e5; --nice:#3d5a80; --nice-soft:#e6edf6;
+  --t1:#5b6670; --t2:#2c6a4c; --t3:#8a4fbf; --vid:#b06a00;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Public Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121815; --surface:#1a221e; --ink:#e3ebe6; --muted:#9aa9a1; --line:#2c3832;
+    --accent:#6cc39a; --accent-soft:#1f3329; --code-bg:#141b17;
+    --must:#f08a77; --must-soft:#3a201b; --nice:#8fb1dc; --nice-soft:#1d2733;
+    --t1:#a3aeb7; --t2:#6cc39a; --t3:#c39af0; --vid:#e6a548;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121815; --surface:#1a221e; --ink:#e3ebe6; --muted:#9aa9a1; --line:#2c3832;
+  --accent:#6cc39a; --accent-soft:#1f3329; --code-bg:#141b17;
+  --must:#f08a77; --must-soft:#3a201b; --nice:#8fb1dc; --nice-soft:#1d2733;
+  --t1:#a3aeb7; --t2:#6cc39a; --t3:#c39af0; --vid:#e6a548;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header.top{padding:28px 0 14px}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(26px,5vw,38px)/1.1 var(--display);margin:8px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0;max-width:65ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted)}
+.stat b{color:var(--ink);font-weight:600}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tablist{display:flex;gap:4px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;padding:8px 12px;font:500 14px/1.2 var(--body);cursor:pointer;text-align:left}
+.tab small{display:block;font:500 11px/1.2 var(--mono);color:var(--muted);margin-bottom:2px}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab[aria-selected="true"] small{color:rgba(255,255,255,.8)}
+:root[data-theme="dark"] .tab[aria-selected="true"],:root:not([data-theme="light"]) .tab[aria-selected="true"]{color:var(--bg)}
+.tab:focus-visible,.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding:22px 0 60px}
+section.page{display:none}
+section.page.active{display:block}
+.pagehead{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.pagehead .loc{font:500 12px/1 var(--mono);color:var(--muted)}
+.pagehead h2{font:700 clamp(22px,4vw,28px)/1.2 var(--display);margin:0;text-wrap:balance}
+.pagehead p{margin:0;color:var(--muted);max-width:65ch}
+.stack{display:flex;flex-direction:column;gap:14px}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bh{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bh .n{font:500 12px/1 var(--mono);color:var(--muted)}
+.bh h3{font:600 16px/1.3 var(--body);margin:0;flex:1 1 220px}
+.bh h3::after{content:"label · not shown";display:inline-block;margin-left:8px;font:500 10.5px/1 var(--mono);letter-spacing:.03em;color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:3px 5px;vertical-align:2px}
+.chip{font:600 11px/1 var(--body);letter-spacing:.03em;text-transform:uppercase;border-radius:999px;padding:5px 9px;border:1px solid currentColor;white-space:nowrap}
+.c-t1{color:var(--t1)} .c-t2{color:var(--t2)} .c-t3{color:var(--t3)} .c-vid{color:var(--vid)}
+.c-must{color:var(--must);background:var(--must-soft);border-color:transparent}
+.c-nice{color:var(--nice);background:var(--nice-soft);border-color:transparent}
+.why{margin:0;color:var(--muted);font-size:14px;max-width:70ch}
+.why b{color:var(--ink);font-weight:600}
+.codewrap{position:relative}
+pre{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:14px 14px 14px;overflow-x:auto;font:13.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-word}
+.copy{position:absolute;top:8px;right:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:4px 10px;font:500 12px/1.2 var(--body);cursor:pointer}
+.copy.done{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tbc{background:#fff3c4;color:#5a4300;border-radius:4px;padding:0 4px}
+:root[data-theme="dark"] .tbc{background:#4a3d0f;color:#ffe9a3}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tbc{background:#4a3d0f;color:#ffe9a3}}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font:600 12px/1.2 var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--code-bg)}
+tr:last-child td{border-bottom:0}
+td.sc{font:500 12px/1.4 var(--mono);color:var(--muted);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:10px}
+.concept{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;background:var(--accent-soft);display:flex;flex-direction:column;gap:6px}
+.concept-h{font:600 12px/1.2 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.concept pre{background:var(--surface)}
+
+/* ---- SME review change markers ---- */
+:root{--chg:#b7791f;--chg-soft:#fdf3e1;--del:#b42318;--del-soft:#fdecea;--ins:#1e7a46;--ins-soft:#e6f4ec;--move:#2f5fa8;--move-soft:#e7eefa;--swap:#7b3fb8;--swap-soft:#f1e8fa;--waitc:#5b6670;--wait-soft:#eef0f2;--risec:#0f766e;--rise-soft:#e0f2f0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--chg:#e3a74a;--chg-soft:#33270f;--del:#f0857a;--del-soft:#3a1d1a;--ins:#6fcf97;--ins-soft:#163223;--move:#8fb1ec;--move-soft:#1b2638;--swap:#c49af0;--swap-soft:#2a1d38;--waitc:#a3aeb7;--wait-soft:#232a2f;--risec:#5fd0c4;--rise-soft:#123230}}
+:root[data-theme="dark"]{--chg:#e3a74a;--chg-soft:#33270f;--del:#f0857a;--del-soft:#3a1d1a;--ins:#6fcf97;--ins-soft:#163223;--move:#8fb1ec;--move-soft:#1b2638;--swap:#c49af0;--swap-soft:#2a1d38;--waitc:#a3aeb7;--wait-soft:#232a2f;--risec:#5fd0c4;--rise-soft:#123230}
+.block.chg{border:2px solid var(--chg);box-shadow:0 0 0 3px var(--chg-soft)}
+.block.deleted{border-color:var(--del);box-shadow:0 0 0 3px var(--del-soft)}
+.block.deleted > :not(.bh):not(.chgbox){opacity:.45;text-decoration:line-through;text-decoration-color:var(--del)}
+.block.deleted pre{text-decoration:line-through}
+.chgbox{background:var(--chg-soft);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.block.deleted .chgbox{background:var(--del-soft)}
+.chg-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chg-when{font:600 11px/1 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--chg);margin-left:auto}
+.act{font:700 10.5px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;border-radius:4px;padding:5px 7px;white-space:nowrap;display:inline-block}
+.a-edit{background:var(--chg);color:#fff}
+.a-new{background:var(--ins);color:#fff}
+.a-del{background:var(--del);color:#fff}
+.a-move{background:var(--move);color:#fff}
+.a-swap{background:var(--swap);color:#fff}
+.a-img{background:var(--vid);color:#fff}
+.a-wait{background:var(--wait-soft);color:var(--waitc);border:1px solid var(--waitc)}
+.a-rise{background:var(--risec);color:#fff}
+.a-check{background:var(--move-soft);color:var(--move);border:1px solid var(--move)}
+:root[data-theme="dark"] .a-edit,:root[data-theme="dark"] .a-new,:root[data-theme="dark"] .a-del,:root[data-theme="dark"] .a-move,:root[data-theme="dark"] .a-swap,:root[data-theme="dark"] .a-img,:root[data-theme="dark"] .a-rise{color:#111}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .a-edit,:root:not([data-theme="light"]) .a-new,:root:not([data-theme="light"]) .a-del,:root:not([data-theme="light"]) .a-move,:root:not([data-theme="light"]) .a-swap,:root:not([data-theme="light"]) .a-img,:root:not([data-theme="light"]) .a-rise{color:#111}}
+.chg-todo,.chg-note,.chg-src{margin:0;font-size:14px;max-width:72ch}
+.chg-src{color:var(--muted);font-size:13px;border-left:2px solid var(--line);padding-left:10px}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:640px){.diff{grid-template-columns:1fr}}
+.diff pre{background:transparent;border:0;padding:6px 0 0;font-size:12.5px}
+.d-old,.d-new{border-radius:6px;padding:8px 10px}
+.d-old{background:var(--del-soft);color:var(--ink)}
+.d-old pre{text-decoration:line-through;text-decoration-color:var(--del);opacity:.85}
+.d-new{background:var(--ins-soft)}
+.d-lbl{font:700 10.5px/1 var(--body);letter-spacing:.05em;text-transform:uppercase}
+.d-old .d-lbl{color:var(--del)} .d-new .d-lbl{color:var(--ins)}
+tr.row-new td{background:var(--ins-soft)}
+.statlink{text-decoration:none;color:var(--muted);border-color:var(--vid)}
+.statlink:hover{border-style:dashed}
+.statlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+td.qty{font:600 14px/1.4 var(--mono);text-align:center;width:44px}
+.bh .act{margin-left:auto}
+#p-images .bh h3::after{display:none}
+.tab .cnt{display:inline-block;margin-left:6px;min-width:18px;padding:1px 5px;border-radius:999px;background:var(--chg);color:#fff;font:700 11px/16px var(--body);text-align:center}
+.tab[aria-selected="true"] .cnt{background:#fff;color:var(--accent)}
+.only-changes .block:not(.chg){display:none}
+.only-changes .pagehead p{display:none}
+.no-concepts .concept{display:none}
+.block.chg.is-done{box-shadow:inset 4px 0 0 #3f8f5a !important;border-color:var(--line,#ddd)}
+.block.chg.is-done > .chgbox{opacity:.55}
+.block.chg.is-done .chgmark{color:#2f7a4a;background:#e6f3ea;border-color:#3f8f5a}
+body.only-changes .block.chg.is-done{display:none}
+.hide-done-rows tr.is-done{display:none}
+.done-date{display:block;font-size:11px;color:#2f7a4a;font-weight:700;margin-top:3px}
+#openCount{font-weight:700}
+.tab .cnt[hidden]{display:none !important}
+.chgmark{display:none;margin-left:auto;align-items:center;gap:4px;font:700 11px/1 var(--body);letter-spacing:.03em;text-transform:uppercase;color:var(--chg);background:var(--chg-soft);border:1px solid var(--chg);border-radius:999px;padding:5px 10px;cursor:pointer;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.block.deleted .chgmark{color:var(--del);background:var(--del-soft);border-color:var(--del)}
+.no-chgnotes .chgmark{display:inline-flex}
+.no-chgnotes .block.chg:not(.open-chg) > .chgbox{display:none}
+.no-chgnotes .block.chg{border-width:1px;box-shadow:inset 4px 0 0 var(--chg)}
+.no-chgnotes .block.deleted{box-shadow:inset 4px 0 0 var(--del)}
+
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.toggle{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font:600 14px/1.2 var(--body);background:var(--chg-soft);border:1px solid var(--chg);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--chg)}
+.todo td{vertical-align:top}
+.todo td.done-cell{width:44px;text-align:center}
+.todo input[type=checkbox]{width:18px;height:18px;accent-color:var(--ins)}
+.todo tr.is-done td{opacity:.5}
+.todo a.jump{color:var(--accent);font-weight:600;text-decoration:none}
+.todo a.jump:hover{text-decoration:underline}
+.todo .acts{display:flex;flex-wrap:wrap;gap:4px}
+.kv{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:6px 14px;font-size:14px;margin:0}
+.kv dt{font-weight:600}
+.kv dd{margin:0}
+@media (max-width:560px){.kv{grid-template-columns:1fr}.kv dd{margin-bottom:6px}}
+#p-changes .bh h3::after,#p-sme .bh h3::after{display:none}
+ul.ok{margin:0;padding-left:20px} ul.ok li{margin:4px 0}
+.gfx{border-left:3px dashed var(--vid);padding-left:10px}
+.bridge{border-left:3px solid var(--accent);padding-left:12px}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin:4px 0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Customer Service Advanced · Course 2 of 6 · Draft v1 · first pass (Dec 15)</div>
+    <h1>How Clients Pay</h1>
+    <p class="sub" style="margin-bottom:6px">System focus: Billtrust (Bartlett's online bill pay) · North America only</p>
+    <p class="sub">Rise storyboard. Each tab is one Rise lesson page. Copy each code block straight into its Rise block. <span class="tbc">Highlighted</span> items need SME confirmation. Built on the same patterns as <a href="https://claude.ai/artifact/XTTwT1SShS5JfBq7mivGgS">Course 1: Lifecycle of an Invoice</a>.</p>
+    <div class="stats">
+      <span class="stat"><b>~20 min</b> course length</span>
+      <span class="stat"><b>0</b> videos</span>
+      <a class="stat statlink" href="#p-images" data-page="p-images"><b>28</b> images to make</a>
+      <span class="stat"><b>4</b> custom moments</span>
+      <span class="stat"><b>9</b> native interactions</span>
+      <span class="stat">SMEs: <b>Bryan</b> (Billtrust) · <b>Erin</b> (lead, regions)</span>
+    </div>
+    <div class="legend">
+      <span class="chip c-t1">Tier 1 · Standard</span>
+      <span class="chip c-t2">Tier 2 · Native Rise</span>
+      <span class="chip c-t3">Tier 3 · Custom</span>
+      <span class="chip c-must">Must-know</span>
+      <span class="chip c-nice">Nice-to-know</span>
+      <span class="stat" style="border-left:3px dashed var(--vid)">Dashed line = graphic idea</span>
+    </div>
+    <p class="sub" style="margin-top:10px;font-size:14px"><b>Reading this storyboard:</b> same as Course 1. Bold card titles are labels for you, not learners; only the text inside code blocks goes into Rise. Every block has a green <b>Concept blurb</b> you can paste into Rise first so reviewers can react to the idea. <b>Region tags:</b> UK/IRE and Canada content always sits in a clearly labeled Note block (ending with "End of region-specific information") or in US / Canada tabs right after the step that differs.</p>
+    <div class="toggles"><label class="toggle" for="onlyChanges"><input type="checkbox" id="onlyChanges"> Show only changes still to do</label><label class="toggle" for="hideConcepts"><input type="checkbox" id="hideConcepts"> Hide concept blurbs</label></div>
+  </header>
+</div>
+
+<nav class="tabs" aria-label="Rise pages">
+  <div class="wrap"><div class="tablist" role="tablist" id="tablist"></div></div>
+</nav>
+
+<div class="wrap">
+<main>
+<section class="page" id="p-changes" data-tab="Changes" data-num="To do">
+  <div class="pagehead">
+    <span class="loc">Not a Rise page · your edit list for the Rise build</span>
+    <h2>Changes to make in Rise</h2>
+    <p>Every change to this storyboard after the first pass (Dec 15) gets a row here, with its date. Tick a row when it's done in Rise: its number badge on the lesson tab goes away, and the row stays here, greyed out with the date you ticked it, as your history. <span id="openCount"></span></p>
+    <p style="font-size:13px"><b>Where ticks are saved:</b> in the browser you tick them in. The preview here and the file on your PC each keep their own ticks. <label class="toggle" for="hideDoneRows" style="display:inline-flex;margin-left:6px"><input type="checkbox" id="hideDoneRows"> Hide done rows</label></p>
+  </div>
+  <div class="stack">
+    <article class="block" id="chg-list">
+      <div class="bh"><h3>Rise edit list</h3></div>
+      <div class="tablewrap"><table class="todo">
+        <thead><tr><th>Done</th><th>Where (lesson › block)</th><th>Action</th><th>What to do</th></tr></thead>
+        <tbody>
+<tr data-id="c-img-1218"><td class="done-cell"><input type="checkbox" aria-label="Done: Course card › course image" data-done="c-img-1218"></td><td><a class="jump" href="#p-card" data-page="p-card" data-block="c-desc">Course card › course image</a></td><td><div class="acts"><span class="act a-img">IMAGE</span></div></td><td><b>Dec 18:</b> Generate the course cover from the new <b>AI prompt</b> in the Course description block, and add it to the course card.</td></tr><tr data-id="a-title-1218"><td class="done-cell"><input type="checkbox" aria-label="Done: Ways to pay › lesson title" data-done="a-title-1218"></td><td><a class="jump" href="#p-pay" data-page="p-pay" data-block="a-ways">Ways to pay › lesson title</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span></div></td><td><b>Dec 18:</b> Rename the lesson (and its outline entry) to <b>"How many ways can clients pay?"</b></td></tr><tr data-id="h-kc-1218"><td class="done-cell"><input type="checkbox" aria-label="Done: Help clients who call › Knowledge Check" data-done="h-kc-1218"></td><td><a class="jump" href="#p-help" data-page="p-help" data-block="h-kc">Help clients who call › Knowledge Check</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span></div></td><td><b>Dec 18:</b> Replace the question, answers and feedback with the new <b>"I never got my invoice"</b> question below.</td></tr><tr data-id="p-kc-1218"><td class="done-cell"><input type="checkbox" aria-label="Done: Past-due invoices › Knowledge Check" data-done="p-kc-1218"></td><td><a class="jump" href="#p-pastdue" data-page="p-pastdue" data-block="p-kc">Past-due invoices › Knowledge Check</a></td><td><div class="acts"><span class="act a-edit">EDIT TEXT</span></div></td><td><b>Dec 18:</b> Shorten the correct feedback to <b>"That's the one! A few clicks and they're on their way."</b></td></tr>
+        </tbody>
+      </table></div>
+    </article>
+  </div>
+</section>
+<section class="page" id="p-images" data-tab="Image list" data-num="28">
+  <div class="pagehead">
+    <span class="loc">Not a Rise page · your asset checklist</span>
+    <h2>Images to make: 28 for Course 2</h2>
+    <p>13 illustrations and icons you can make now, and 15 graphics from Bryan's and Erin's screenshots. 1 more is optional. The program map, progress ring, scratch card, chat, and Up next cards need no image. Click a block name to jump to it, and tick images off as you go (ticks are saved in this browser).</p>
+  </div>
+  <div class="stack">
+    <article class="block">
+      <div class="bh"><h3>Time-savers</h3></div>
+      <ul class="ok">
+        <li><b>Reuse from Course 1:</b> the icon style, the screenshot markup style (highlight box + arrow), and the thumbnail look.</li>
+        <li><b>Do all the icons as one batch</b> (flashcards, tabs, region tags). The region tags get reused in every course.</li>
+        <li><b>The before/after pair is the signature image.</b> Make both from the same prompt and angle so the slider lines up.</li>
+      </ul>
+    </article>
+    <article class="block">
+      <div class="bh"><h3>Illustrations to make now</h3><span class="act a-img">13 images</span></div>
+      <div class="tablewrap"><table class="todo">
+        <thead><tr><th>Done</th><th>Qty</th><th>Image</th><th>Who / source</th><th>Block</th></tr></thead>
+        <tbody><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Course thumbnail: phone with a big &quot;Pay&quot; button and a crossed-out stamp (second in the series)" data-done="img-0"></td><td class="qty">1</td><td>Course thumbnail: phone with a big &quot;Pay&quot; button and a crossed-out stamp (second in the series)</td><td>AI / designer</td><td><a class="jump" href="#p-card" data-page="p-card" data-block="c-desc">Course description</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Payment methods row: check, bank, phone with pay button (reuse the Program Map Banner icons)" data-done="img-1"></td><td class="qty">1</td><td>Payment methods row: check, bank, phone with pay button (reuse the Program Map Banner icons)</td><td>You (reuse icons)</td><td><a class="jump" href="#p-pay" data-page="p-pay" data-block="a-ways">Lots of ways to pay</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Flashcard icons: clock, crossed-out stamp, card, repeat arrows" data-done="img-2"></td><td class="qty">4</td><td>Flashcard icons: clock, crossed-out stamp, card, repeat arrows</td><td>You (icon batch)</td><td><a class="jump" href="#p-pay" data-page="p-pay" data-block="a-why">Why we promote Billtrust</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Tab icons: ringing phone, calendar with a check mark" data-done="img-3"></td><td class="qty">2</td><td>Tab icons: ringing phone, calendar with a check mark</td><td>You (icon batch)</td><td><a class="jump" href="#p-what" data-page="p-what" data-block="b-two">Two ways you&#x27;ll use it</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Admin at a desk with a short report and red &quot;past due&quot; flags" data-done="img-4"></td><td class="qty">1</td><td>Admin at a desk with a short report and red &quot;past due&quot; flags</td><td>AI / designer</td><td><a class="jump" href="#p-pastdue" data-page="p-pastdue" data-block="p-atb">Work the ATB</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Before / After pair: the same desk piled with invoices, envelopes, stamps vs. one laptop with &quot;Email&quot; highlighted" data-done="img-5"></td><td class="qty">2</td><td>Before / After pair: the same desk piled with invoices, envelopes, stamps vs. one laptop with &quot;Email&quot; highlighted</td><td>AI / designer</td><td><a class="jump" href="#p-pastdue" data-page="p-pastdue" data-block="p-slider">The old way vs. the Billtrust way</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Region tags: globe + &quot;UK/IRE&quot;, maple leaf + &quot;Canada&quot; (reusable across the program)" data-done="img-6"></td><td class="qty">2</td><td>Region tags: globe + &quot;UK/IRE&quot;, maple leaf + &quot;Canada&quot; (reusable across the program)</td><td>You (icon batch)</td><td><a class="jump" href="#p-outcomes" data-page="p-outcomes" data-block="o-region">Region notes</a></td></tr></tbody>
+      </table></div>
+    </article>
+    <article class="block">
+      <div class="bh"><h3>Built from Bryan&#x27;s screenshots</h3><span class="act a-wait">15 images</span></div>
+      <div class="tablewrap"><table class="todo">
+        <thead><tr><th>Done</th><th>Qty</th><th>Image</th><th>Who / source</th><th>Block</th></tr></thead>
+        <tbody><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Bartlett.com bill pay page" data-done="img-7"></td><td class="qty">1</td><td>Bartlett.com bill pay page</td><td>Bryan</td><td><a class="jump" href="#p-what" data-page="p-what" data-block="b-what">Billtrust in a nutshell</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Client account page in Billtrust (5 markers)" data-done="img-8"></td><td class="qty">1</td><td>Client account page in Billtrust (5 markers)</td><td>Bryan</td><td><a class="jump" href="#p-help" data-page="p-help" data-block="h-account">Inside a client&#x27;s account</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Take a payment: search, invoice + Pay, payment form, confirmation" data-done="img-9"></td><td class="qty">4</td><td>Take a payment: search, invoice + Pay, payment form, confirmation</td><td>Bryan</td><td><a class="jump" href="#p-help" data-page="p-help" data-block="h-phone">Take a payment over the phone</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Canada: the toggle that switches to Canada" data-done="img-10"></td><td class="qty">1</td><td>Canada: the toggle that switches to Canada</td><td>Erin</td><td><a class="jump" href="#p-help" data-page="p-help" data-block="h-canada">US / Canada tabs</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Bartlett.com register / log-in page" data-done="img-11"></td><td class="qty">1</td><td>Bartlett.com register / log-in page</td><td>Bryan</td><td><a class="jump" href="#p-help" data-page="p-help" data-block="h-login">Help clients register or log in</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Email past-due invoices: account, invoices selected, Email button, email form" data-done="img-12"></td><td class="qty">4</td><td>Email past-due invoices: account, invoices selected, Email button, email form</td><td>Bryan</td><td><a class="jump" href="#p-pastdue" data-page="p-pastdue" data-block="p-steps">Email past-due invoices</a></td></tr><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Take a deposit: one per step" data-done="img-13"></td><td class="qty">3</td><td>Take a deposit: one per step</td><td>Bryan</td><td><a class="jump" href="#p-deposit" data-page="p-deposit" data-block="d-steps">Take a deposit</a></td></tr></tbody>
+      </table></div>
+    </article>
+    <article class="block">
+      <div class="bh"><h3>Optional</h3><span class="act a-check">1 images</span></div>
+      <div class="tablewrap"><table class="todo">
+        <thead><tr><th>Done</th><th>Qty</th><th>Image</th><th>Who / source</th><th>Block</th></tr></thead>
+        <tbody><tr><td class="done-cell"><input type="checkbox" aria-label="Done: Mr. Hayes avatar, only if the chat block supports a contact photo (same style as Ms. Carter)" data-done="img-14"></td><td class="qty">1</td><td>Mr. Hayes avatar, only if the chat block supports a contact photo (same style as Ms. Carter)</td><td>AI / designer</td><td><a class="jump" href="#p-deposit" data-page="p-deposit" data-block="d-chat">Practice client scenario</a></td></tr></tbody>
+      </table></div>
+    </article>
+  </div>
+</section>
+<section class="page" id="p-card" data-tab="Course card" data-num="LMS">
+  <div class="pagehead">
+    <span class="loc">Acorn Learning · course card + Rise outline</span>
+    <h2>Course card and outline</h2>
+    <p>Same pattern as Course 1: Basics card verbs, the standard closing lines, and lesson titles written as the learner's own questions.</p>
+  </div>
+  <div class="stack">
+    <article class="block chg" id="c-desc">
+      <div class="bh"><span class="n">B1</span><h3>Course description</h3><span class="chip c-t1">Tier 1</span></div>
+      <div class="chgbox" id="c-desc-box"><div class="chg-h"><span class="act a-img">IMAGE</span><span class="chg-when">Changed Dec 18</span></div><p class="chg-todo"><b>In Rise:</b> Generate the course cover from the new <b>AI prompt</b> in the Course description block, and add it to the course card.</p><div class="diff"><div class="d-old"><span class="d-lbl">Before</span><pre>One-line thumbnail idea</pre></div><div class="d-new"><span class="d-lbl">After</span><pre>Ready-to-use AI prompt, same style line as Course 1</pre></div></div><p class="chg-src"><b>Why:</b> Bob, Dec 18: asked for a description of each course's cover image to generate in AI.</p></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Course card in Acorn Learning: the course title, a short description, a clear "North America only" line for UK/IRE learners, and the course length (about 20 minutes).</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> <b>Course thumbnail (AI or designer):</b> a phone with a big "Pay" button, and a postage stamp with a line through it peeling off the corner. Second in the thumbnail series (Course 1 = envelope). Same style as Course 1.</p>
+      <p class="why"><b>Title (Bob, Dec 15):</b> "How Clients Pay" for now. Plain and clear, with no system name in the title; the description says Billtrust so learners can still find it.</p>
+      <p class="why"><b>AI prompt for the course image (same style line as Course 1, so the set matches)</b></p>
+      <div class="codewrap"><pre><code>[AI image prompt - Course 2 cover]
+A smartphone showing one big round green "pay"
+button (no text on it), with a postage stamp
+peeling away beside it, crossed out with a
+simple line. The same small orange price tag
+hangs from the phone. Flat vector
+illustration, soft rounded shapes, clean and
+modern. Palette: deep forest green, fresh leaf
+green, warm cream background, one small accent
+of warm orange. Subtle paper grain, soft
+shadow under the object. One object centered
+with lots of empty space around it, so it
+still works when cropped to a square. No text,
+no letters, no numbers, no logos. 16:9.</code></pre></div>
+      <div class="codewrap"><pre><code>[Course title - Font: TBD - Size: TBD]
+How Clients Pay
+
+[Course description - Font: TBD - Size: TBD]
+The invoice is out. Now let's get it paid.
+Learn why we drive clients to Billtrust, our
+online bill pay. Find out how to take phone
+payments and deposits, help clients set up
+automatic payments, and follow up on past-due
+invoices.
+
+For North America offices. Billtrust isn't
+available in the UK and Ireland yet.
+
+Select the "Start Course" button above to
+begin.
+Course length: 20 minutes</code></pre></div>
+    </article>
+    <article class="block" id="c-outline">
+      <div class="bh"><span class="n">B2</span><h3>Rise outline</h3><span class="chip c-t1">Tier 1</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+The course has 3 sections: Getting Started, How Clients Pay (5 lessons, each named as a question an Admin would ask), and Moving On.</code></pre></div></div>
+      <div class="codewrap"><pre><code>GETTING STARTED
+  Getting started
+  Learning outcomes
+HOW CLIENTS PAY
+  How many ways can clients pay?
+  What is Billtrust?
+  How do I help clients who call or email?
+  How do I follow up on past-due invoices?
+  How do I take a deposit?
+MOVING ON
+  Moving on</code></pre></div>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="p-start" data-tab="Getting started" data-num="1.1">
+  <div class="pagehead">
+    <span class="loc">GETTING STARTED · Lesson 1</span>
+    <h2>Getting started</h2>
+  </div>
+  <div class="stack">
+    <article class="block" id="s-copy">
+      <div class="bh"><span class="n">B1</span><h3>Placeholder</h3><span class="chip c-t1">Tier 1</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Standard Getting Started lesson, the same as our other courses (navigation, interruptions, credit, time sheet).</code></pre></div></div>
+      <div class="codewrap"><pre><code>[Copy/paste from an existing course — no changes]</code></pre></div>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="p-outcomes" data-tab="Learning outcomes" data-num="1.2">
+  <div class="pagehead">
+    <span class="loc">GETTING STARTED · Lesson 2</span>
+    <h2>Learning outcomes</h2>
+    <p>Same template as Course 1. The region notes come right after the welcome, so UK/IRE and Canada learners know what applies to them before anything else.</p>
+  </div>
+  <div class="stack">
+    <article class="block" id="o-welcome">
+      <div class="bh"><span class="n">B1</span><h3>Welcome: the program</h3><span class="chip c-t1">Tier 1</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Welcome text, the same as Course 1 but "second of 6." It names the program and its goal.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> the Advanced program logo (same as Course 1).</p>
+      <div class="codewrap"><pre><code>[H1 - Font: TBD - Size: TBD]
+Learning outcomes
+
+[H2 - Font: TBD - Size: TBD]
+Welcome!
+
+[Body text - Font: TBD - Size: TBD]
+How Clients Pay is the second of 6 courses in
+the Customer Service Advanced program designed
+for Local and Division Administrative
+Coordinators.
+
+Together, these courses help you answer client
+billing and payment questions quickly and
+accurately.</code></pre></div>
+    </article>
+    <article class="block" id="o-region">
+      <div class="bh"><span class="n">B2</span><h3>Region notes: UK/IRE and Canada</h3><span class="chip c-t1">Tier 1 · Note</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Two short region notes up front. UK/IRE: Billtrust isn't available there yet, so this course is good to know, and it points to how they take card payments today. Canada: a few steps look different, and those spots are marked with US / Canada tabs.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> a small region tag at the start of each note (see "Region tags" in my notes): a globe icon with "UK/IRE" and a maple leaf with "Canada." Same tags wherever region content shows up in the program.</p>
+      <p class="why"><b>Program rule:</b> the Billtrust course opens with a UK/IRE note ("not available yet, good to know, you can scroll through"), in the Basics pattern ("UK/IRE-only content … End of region-specific information"). Worldpay comes from Customer Service Basics, not the SMEs, so it's TBC (same as Course 1).</p>
+      <div class="codewrap"><pre><code>[Note block - UK/IRE-only content - Font: TBD - Size: TBD]
+UK/IRE offices
+Billtrust isn't available in the UK and
+Ireland yet. It's on the roadmap, so it's good
+to know how it works. Feel free to scroll
+through.
+
+For now, you take card payments over the phone
+through Worldpay. See the UK Take Client
+Payments over the Phone Visual Guide from
+Customer Service Basics. <span class="tbc">[TBC with Erin]</span>
+
+End of region-specific information
+
+[Note block - Canada - Font: TBD - Size: TBD]
+Canada offices
+Billtrust works almost the same in Canada.
+Where a step is different, you'll see US and
+Canada tabs. Pick yours.
+
+End of region-specific information</code></pre></div>
+    </article>
+    <article class="block" id="o-maphead">
+      <div class="bh"><span class="n">B3</span><h3>Header above the map</h3><span class="chip c-t1">Tier 1</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+The same header and tagline as every course in the program.</code></pre></div></div>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+The story of an invoice
+
+[Tagline - Font: TBD - Size: TBD]
+Here's where this course fits.</code></pre></div>
+    </article>
+    <article class="block" id="o-banner">
+      <div class="bh"><span class="n">B4</span><h3>You Are Here: Program Map Banner</h3><span class="chip c-t3">Tier 3 · Library</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+The program map with "How Clients Pay" lit up, plus a one-line caption: clients pay lots of ways, and this course covers paying online with Billtrust.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none to make. Built into the block.</p>
+      <p class="why">The caption admits there's more than one way to pay, because the money doesn't move in a straight line (program rule). Update the banner's box title to the course's final name once it's set (see the Course 1 notes in my reply).</p>
+      <div class="codewrap"><pre><code>[Body text - Font: TBD - Size: TBD]
+Clients pay in lots of ways. This course
+covers the one we drive everyone to: paying
+online with Billtrust.
+
+[Custom HTML block - library: cs-you-are-here]
+youAreHere: "billtrust"  (Course 2, How Clients Pay)</code></pre></div>
+    </article>
+    <article class="block" id="o-outcomes">
+      <div class="bh"><span class="n">B5</span><h3>Learning outcomes</h3><span class="chip c-t1">Tier 1</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+The 5 learning outcomes from the program outline, word for word.</code></pre></div></div>
+      <div class="codewrap"><pre><code>[H2 (optional) - Font: TBD - Size: TBD]
+What you'll learn
+
+[Body text - Font: TBD - Size: TBD]
+By the end of this course, you should
+demonstrate these learning outcomes:
+
+[Bulleted list - Font: TBD - Size: TBD]
+- Explain the benefits of Billtrust to clients
+- Take phone payments and deposits in
+  Billtrust
+- Help clients register and set up automatic
+  payments
+- Check a client's open balances
+- Email past-due invoices while working the
+  ATB</code></pre></div>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="p-pay" data-tab="Ways to pay" data-num="2.1">
+  <div class="pagehead">
+    <span class="loc">HOW CLIENTS PAY · Lesson 1</span>
+    <h2>How many ways can clients pay?</h2>
+    <p>Short lesson (about 3 minutes). Bryan's lead-in: "There are other ways clients pay, but let's focus on Billtrust."</p>
+  </div>
+  <div class="stack">
+    <article class="block chg" id="a-ways">
+      <div class="bh"><span class="n">B1</span><h3>Lots of ways to pay</h3><span class="chip c-t1">Tier 1</span><span class="chip c-nice">Nice-to-know</span></div>
+      <div class="chgbox" id="a-ways-box"><div class="chg-h"><span class="act a-edit">EDIT TEXT</span><span class="chg-when">Changed Dec 18</span></div><p class="chg-todo"><b>In Rise:</b> Rename the lesson (and its outline entry) to <b>"How many ways can clients pay?"</b></p><div class="diff"><div class="d-old"><span class="d-lbl">Before</span><pre>What are all the ways to pay?</pre></div><div class="d-new"><span class="d-lbl">After</span><pre>How many ways can clients pay?</pre></div></div><p class="chg-src"><b>Why:</b> Clean read-through (Dec 18): "all the ways" didn't match a list of the most common ones, and the answer ("about 10") now answers the title.</p></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Quick list of the ways clients pay (about 10), with the big ones called out: checks, bank bill pay, EFT and ACH, and Billtrust. We accept them all, and this course focuses on Billtrust.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> a row of the program's payment icons (check, bank, phone with a pay button), with the phone highlighted. Reuse the Program Map Banner icons.</p>
+      <p class="why">Stays close to Bryan: "Billtrust is only one of about 10 ways clients pay. Mention the others briefly, then focus on Billtrust." EFT and ACH are defined on first use.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Lots of ways to pay
+
+[Tagline - Font: TBD - Size: TBD]
+There's more than one way.
+
+[Body text - Font: TBD - Size: TBD]
+Clients can pay an invoice about 10 different
+ways. The ones you'll see most:
+
+[Bulleted list - Font: TBD - Size: TBD]
+- Paper checks (a big one)
+- Bank bill pay, which sometimes still sends a
+  paper check
+- EFT and ACH, which move money straight from
+  the client's bank <span class="tbc">[TBC with Bryan: OK to
+  define them this way?]</span>
+- Billtrust, our online bill pay
+
+[Body text - Font: TBD - Size: TBD]
+We accept them all. This course focuses on
+Billtrust, the one we drive everyone to use.</code></pre></div>
+    </article>
+    <article class="block" id="a-why">
+      <div class="bh"><span class="n">B2</span><h3>Why we promote Billtrust</h3><span class="chip c-t2">Tier 2 · Flashcards</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Four flip cards with the benefits Admins can share with clients: pay anytime, no more mail, card or bank account, and automatic payments. This is the "sell it" moment.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> one small icon per card front (clock, crossed-out stamp, card, repeat arrows). Same icon style as Course 1.</p>
+      <p class="why">Covers the first outcome: "Explain the benefits of Billtrust to clients." Each back is written the way you'd say it to a client, so learners can lift the line straight into a call. All four benefits come from Bryan's notes.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Why we promote Billtrust
+
+[Tagline - Font: TBD - Size: TBD]
+Four things to tell clients.
+
+[Instruction - Font: TBD - Size: TBD]
+Flip each card to see how to say it.
+
+[Flashcards block]
+Front: Pay anytime
+Back: "You can pay online anytime at
+Bartlett.com. No need to call us."
+
+Front: No more mail
+Back: "No more dropping a check in the mail."
+
+Front: Card or bank account
+Back: "Pay with a credit card, debit card, or
+straight from your bank account."
+
+Front: Set it and forget it
+Back: "Set up automatic payments, and your
+invoices pay themselves." <span class="tbc">[TBC with Bryan: how
+autopay works]</span></code></pre></div>
+    </article>
+    <article class="block bridge" id="a-next">
+      <div class="bh"><span class="n">B3</span><h3>Up next</h3><span class="chip c-t3">Tier 3 · Library</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Up next card: next, what Billtrust is.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none to make. Icon and card are built into the block.</p>
+      <p class="why">Same settings as every lesson in Course 1, so learners recognize it.</p>
+      <div class="codewrap"><pre><code>[Custom HTML block - library: End of Lesson: Up Next]
+Card settings: Style = Up next card ·
+Icon = Arrow down · Entrance = Rise ·
+Pointer = Chevron · Label ON · Heading ON
+
+label:   Lesson complete
+heading: Up next
+message:
+Now you know why we push it. In the next
+lesson, see what Billtrust is and what it can
+take.</code></pre></div>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="p-what" data-tab="What is Billtrust?" data-num="2.2">
+  <div class="pagehead">
+    <span class="loc">HOW CLIENTS PAY · Lesson 2</span>
+    <h2>What is Billtrust?</h2>
+    <p>About 4 minutes. What it is, what it takes, and the two ways Admins use it (reactive and proactive), which sets up the next two lessons.</p>
+  </div>
+  <div class="stack">
+    <article class="block" id="b-what">
+      <div class="bh"><span class="n">B1</span><h3>Billtrust in a nutshell</h3><span class="chip c-t1">Tier 1</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Short intro: Billtrust is Bartlett's secure online bill pay. Clients register their own account on Bartlett.com, and many payments happen without the office ever getting involved. Clients may know it by a different name.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> <b>screenshot (Bryan):</b> the Bartlett.com page where clients log in or register to pay. One highlight box on the pay or log-in button.</p>
+      <p class="why">Straight from Bryan's notes. The client-facing name matters for scenarios: Customer Service Basics calls it <b>"Bartlett Bill Pay"</b> and an "online Bartlett account," so learners shouldn't say "Billtrust" to clients unless clients use that name.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Billtrust in a nutshell
+
+[Body text - Font: TBD - Size: TBD]
+Billtrust is Bartlett's online bill pay. It's
+a secure system used in more than one country.
+
+Clients register their own account on
+Bartlett.com. Many pay their invoices without
+the office ever getting involved.
+
+[Note block - Font: TBD - Size: TBD]
+Clients may call it Bartlett Bill Pay or their
+online Bartlett account. <span class="tbc">[TBC with Bryan: the
+name clients see]</span>
+
+[Image block]
+Bartlett.com bill pay page</code></pre></div>
+    </article>
+    <article class="block" id="b-sort">
+      <div class="bh"><span class="n">B2</span><h3>Knowledge Check: Can Billtrust take it?</h3><span class="chip c-t2">Tier 2 · Sorting</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Quick sort: drag 5 payment types into "Billtrust takes it" or "Not in Billtrust." Then a short recap explains the answer, since Rise Sorting gives no feedback.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none.</p>
+      <p class="why">Same pattern as Course 1's Myth or Fact: native Rise Sorting plus a "Here's the scoop" recap. It tests a must-know fact ("credit card, debit card, and bank accounts only") instead of reading it.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Knowledge Check
+
+[Tagline - Font: TBD - Size: TBD]
+Can Billtrust take it?
+
+[Instruction - Font: TBD - Size: TBD]
+Drag each card into the right pile.
+
+[Sorting block]
+Pile 1: BILLTRUST TAKES IT
+- Credit card
+- Debit card
+- Bank account
+
+Pile 2: NOT IN BILLTRUST
+- Paper check
+- Bank bill pay
+
+[H2 (optional) - Font: TBD - Size: TBD]
+Here's the scoop
+
+[Bulleted list - Font: TBD - Size: TBD]
+- Billtrust takes credit cards, debit cards,
+  and bank accounts. That's it.
+- Checks and bank bill pay still come in the
+  old way. You'll research those in Oracle –
+  Receipts, later in this program.</code></pre></div>
+    </article>
+    <article class="block" id="b-two">
+      <div class="bh"><span class="n">B3</span><h3>Two ways you&#x27;ll use it</h3><span class="chip c-t2">Tier 2 · Tabs</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Two tabs that preview the rest of the course. Reactive: a client calls or emails, and you help them pay. Proactive: once a month, you work the ATB and email past-due invoices. Deposits come up in both.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> one icon per tab: a ringing phone (reactive) and a calendar with a check mark (proactive).</p>
+      <p class="why">Bryan's own split ("reactive use" vs. "proactive use: working the ATB"). It gives the next two lessons a frame, so they don't feel like a list of tasks.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Two ways you'll use it
+
+[Tabs block]
+Tab 1: When clients reach out
+A client calls or emails. You help them pay,
+get into their account, set up automatic
+payments, or see what they owe.
+
+Tab 2: When you reach out
+Once a month, you work the ATB. You find who's
+past due and email their invoices straight
+from Billtrust.</code></pre></div>
+    </article>
+    <article class="block bridge" id="b-next">
+      <div class="bh"><span class="n">B4</span><h3>Up next</h3><span class="chip c-t3">Tier 3 · Library</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Up next card: next, helping clients who call or email.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none to make. Icon and card are built into the block.</p>
+      <p class="why">Same settings as every lesson in Course 1, so learners recognize it.</p>
+      <div class="codewrap"><pre><code>[Custom HTML block - library: End of Lesson: Up Next]
+Card settings: Style = Up next card ·
+Icon = Arrow down · Entrance = Rise ·
+Pointer = Chevron · Label ON · Heading ON
+
+label:   Lesson complete
+heading: Up next
+message:
+That's Billtrust. In the next lesson, learn
+how to help clients who call or email.</code></pre></div>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="p-help" data-tab="Help clients who call" data-num="2.3">
+  <div class="pagehead">
+    <span class="loc">HOW CLIENTS PAY · Lesson 3</span>
+    <h2>How do I help clients who call or email?</h2>
+    <p>The biggest lesson (about 6 minutes). Reactive use. Several tasks are already taught in Customer Service Basics, so this lesson points back to those guides instead of re-teaching them.</p>
+  </div>
+  <div class="stack">
+    <article class="block" id="h-half">
+      <div class="bh"><span class="n">B1</span><h3>About half call anyway</h3><span class="chip c-t3">Tier 3 · Progress Ring</span><span class="chip c-nice">Nice-to-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+A ring that fills to about 50%, showing that roughly half of clients still call the office every month to pay. It explains why this lesson matters even though clients can pay online.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none to make. The ring is built into the block.</p>
+      <p class="why">Bryan: "In a perfect world, clients just pay online. In reality, a big chunk of clients (about half) call the office every month to pay, late or not." One quick visual makes the point stick.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+In a perfect world…
+
+[Body text - Font: TBD - Size: TBD]
+…clients just pay online. In reality, about
+half of clients call the office every month to
+pay, late or not.
+
+[Custom HTML block - library: Progress Ring]
+Value: 50%
+Label: About 1 in 2 clients call to pay</code></pre></div>
+    </article>
+    <article class="block" id="h-account">
+      <div class="bh"><span class="n">B2</span><h3>Inside a client&#x27;s account</h3><span class="chip c-t2">Tier 2 · Labeled graphic</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+One screenshot of a client's account in Billtrust, with a marker on each spot Admins use: open balances, the payment form, automatic payments, emailing invoices, and notification settings. Learners tap each marker to see what it's for.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> <b>screenshot (Bryan):</b> a client's account page in Billtrust, client details blurred. One marker per spot below. Cropped so the markers are readable on a phone.</p>
+      <p class="why">Same approach as Course 1's Oracle Actions menu: show the one screen first, then the tasks. Later, this could become a custom "Billtrust Account Explorer," like the Actions Menu Explorer you built for Course 1 (logged as a proposed block).</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Inside a client's account
+
+[Body text - Font: TBD - Size: TBD]
+To help a client, open their account in
+Billtrust. Search by account number. <span class="tbc">[TBC with
+Bryan]</span>
+
+[Instruction - Font: TBD - Size: TBD]
+Tap each marker to see what it's for.
+
+[Labeled graphic - client account screenshot]
+Marker 1 · Open balances
+Every invoice the client still owes, in one
+place.
+
+Marker 2 · Pay
+The payment form. Use it to take a payment
+over the phone.
+
+Marker 3 · Automatic payments
+Set up payments that happen on their own. <span class="tbc">[TBC
+with Bryan]</span>
+
+Marker 4 · Email invoices
+Send invoices with a one-time payment link, so
+the client can pay right from the email.
+
+Marker 5 · Notification settings
+Where clients turn paper bills on or off.</code></pre></div>
+    </article>
+    <article class="block" id="h-hear">
+      <div class="bh"><span class="n">B3</span><h3>You&#x27;ll hear these. A lot.</h3><span class="chip c-t2">Tier 2 · Accordion</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+An accordion of things clients say on the phone. Each row opens to what to do in Billtrust. Same block and heading as Course 1's client-question accordion.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none.</p>
+      <p class="why">Consistent with Course 1: client's words as the row title, the action inside. Covers every reactive task from Bryan's notes plus the paper-billing question from Customer Service Basics (the Mr. Kratz scenario).</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+You'll hear these. A lot.
+
+[Tagline - Font: TBD - Size: TBD]
+Tap a question to see what to do.
+
+[Accordion block]
+"Can I just pay over the phone?"
+  Take the payment with the payment form in
+  their Billtrust account. More on that below.
+
+"I can't get into my online account."
+  Help them register or log in on
+  Bartlett.com. More on that below.
+
+"Can you just take it out automatically?"
+  Help them set up automatic payments in their
+  account.
+
+"How much do I owe?"
+  Check their open balances. Everything they
+  owe is in one list.
+
+"I never got that invoice."
+  Email it to them from Billtrust. It comes
+  with a one-time payment link, so they can
+  pay right from the email.
+
+"How do I stop paper bills?"
+  It's under Notification Settings in their
+  account. You've seen this one in Customer
+  Service Basics.</code></pre></div>
+    </article>
+    <article class="block" id="h-phone">
+      <div class="bh"><span class="n">B4</span><h3>Take a payment over the phone</h3><span class="chip c-t2">Tier 2 · Process</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Step-by-step slides with marked-up Billtrust screenshots: find the account, pick the invoice, enter the card or bank details, and confirm. A refresher of the Basics visual guide, with US and Canada differences right after.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> <b>screenshots (Bryan), one per step, marked up in Photoshop:</b> account search, invoice selected, payment form, confirmation. Same markup style as Course 1 (highlight box + arrow).</p>
+      <p class="why">Customer Service Basics already has the "Take Client Payments over the Phone" visual guide, so this is a quick refresher in the same Process format as Course 1 (intro slide, steps, summary). All steps are TBC until Bryan sends screenshots.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Take a payment over the phone
+
+[Tagline (optional) - Font: TBD - Size: TBD]
+The call you'll get most.
+
+[Instruction - Font: TBD - Size: TBD]
+Click the side arrows to navigate through the
+steps below. Click to zoom in on the visuals.
+
+[Process block - intro slide]
+TITLE: Card in hand? Let's go.
+PARAGRAPH:
+The client's on the phone and ready to pay.
+Here's how to take it in Billtrust.
+BUTTON: START (Rise default)
+
+[Step 1]
+TITLE: Find the account
+IMAGE: account search, highlight on the search
+box
+PARAGRAPH: Search for the client by account
+number. <span class="tbc">[TBC with Bryan]</span>
+
+[Step 2]
+TITLE: Pick the invoice
+IMAGE: open invoices, highlight on the invoice
+and Pay
+PARAGRAPH: Select the invoice they're paying,
+then select Pay. <span class="tbc">[TBC with Bryan]</span>
+
+[Step 3]
+TITLE: Enter the payment
+IMAGE: payment form, highlight on the card or
+bank fields
+PARAGRAPH: Enter their credit card, debit
+card, or bank account details. <span class="tbc">[TBC with
+Bryan]</span>
+
+[Step 4]
+TITLE: Confirm it
+IMAGE: confirmation screen
+PARAGRAPH: Submit the payment and let the
+client know it went through. <span class="tbc">[TBC with Bryan:
+receipt or confirmation number?]</span>
+
+[Summary slide]
+TITLE: Paid. No stamp needed.
+PARAGRAPH: For more detail, see the Take
+Client Payments over the Phone Visual Guide
+from Customer Service Basics.</code></pre></div>
+    </article>
+    <article class="block" id="h-canada">
+      <div class="bh"><span class="n">B5</span><h3>US / Canada: taking a payment</h3><span class="chip c-t2">Tier 2 · Tabs</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Two tabs right after the payment steps: US offices and Canada offices. The Canada tab covers what's different (one payment option isn't available, one needs a toggle switched to Canada, and the log-in looks a bit different). Details coming from Erin.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> the region tags on the tab labels (flag icon or maple leaf), same as the Learning outcomes notes. Canada screenshot of the toggle once Erin sends it.</p>
+      <p class="why"><b>How to show region differences (first idea):</b> Rise Tabs block, "US offices / Canada offices," placed right after the step that differs, so nobody has to leave the lesson. It's the program rule ("For US users… / For Canada users…") in a block learners can tap.</p>
+      <div class="codewrap"><pre><code>[H2 (optional) - Font: TBD - Size: TBD]
+Taking a payment in Canada?
+
+[Tabs block]
+Tab 1: US offices
+You're all set. The steps above are yours.
+
+Tab 2: Canada offices
+A few things are different in Canada: <span class="tbc">[TBC
+with Erin: list the differences]</span>
+- One of the 3 ways to take a payment isn't
+  available in Canada.
+- One works the same, but you switch a toggle
+  to Canada first.
+- The website log-in looks a little different.</code></pre></div>
+    </article>
+    <article class="block" id="h-login">
+      <div class="bh"><span class="n">B6</span><h3>Help clients register or log in</h3><span class="chip c-t1">Tier 1</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+A short text block with an image: clients register on Bartlett.com, and if they already have an account, you can sign in as them to help with things like a password reset, automatic payments, or paper billing. It points to the Basics guide for the full steps.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> <b>screenshot (Bryan):</b> the Bartlett.com register or log-in page.</p>
+      <p class="why">Customer Service Basics already covers this ("Help Client with Online Account Visual Guide," and the Mr. Kratz scenario), so it's one block and a pointer, per the program rule. Basics has two true/false items on what you can and can't change for a client; confirm with Bryan which is current.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Help clients register or log in
+
+[Body text - Font: TBD - Size: TBD]
+Clients register on Bartlett.com. If they
+already have an account, you can sign in as
+them to help with things like a password
+reset, automatic payments, or paper billing.
+<span class="tbc">[TBC with Bryan: what Admins can and can't
+change]</span>
+
+For the full steps, see the Help Client with
+Online Account Visual Guide from Customer
+Service Basics.
+
+[Image block]
+Bartlett.com register / log-in page</code></pre></div>
+    </article>
+    <article class="block chg" id="h-kc">
+      <div class="bh"><span class="n">B7</span><h3>Knowledge Check: &quot;I never got that invoice&quot;</h3><span class="chip c-t2">Tier 2 · Multiple choice</span><span class="chip c-must">Must-know</span></div>
+      <div class="chgbox" id="h-kc-box"><div class="chg-h"><span class="act a-edit">EDIT TEXT</span><span class="chg-when">Changed Dec 18</span></div><p class="chg-todo"><b>In Rise:</b> Replace the question, answers and feedback with the new <b>"I never got my invoice"</b> question below.</p><div class="diff"><div class="d-old"><span class="d-lbl">Before</span><pre>&quot;Can you just charge my card whenever you send a bill?&quot; → Automatic payments</pre></div><div class="d-new"><span class="d-lbl">After</span><pre>&quot;I never got my invoice, and I&#x27;d like to pay it today.&quot; → Email it from Billtrust, with its payment link</pre></div></div><p class="chg-src"><b>Why:</b> Clean read-through (Dec 18): the practice call at the end already tests automatic payments. The payment link is only taught here, so this tests something new. Ties to Course 1's "copies" rule; confirm with Bryan (SME asks).</p></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+One quick question: a client never got their invoice and wants to pay it today. Learners pick emailing it from Billtrust (with its payment link) over mailing a new copy or emailing one from NBS.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none.</p>
+      <p class="why">Tests the payment link, which only shows up in this lesson. The practice call at the end already covers automatic payments, so this question doesn't repeat it. The client says it in their own words, like Course 1's Knowledge Check.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Knowledge Check
+
+[Instruction - Font: TBD - Size: TBD]
+Choose the best answer.
+
+[Multiple choice - Font: TBD - Size: TBD]
+A client calls: "I never got my invoice, and
+I'd like to pay it today." What do you do?
+
+A) Mail them a new copy today
+B) Email it from Billtrust, with its one-time
+   payment link ✓
+C) Email them the copy from NBS
+
+SUBMIT
+
+Feedback (correct):
+That's it. They get the invoice in minutes and
+can pay right from the email.
+
+Feedback (incorrect):
+Not quite. Mail takes days, and NBS only has
+older versions of invoices. Email it from
+Billtrust: it comes with a one-time payment
+link. <span class="tbc">[TBC with Bryan]</span></code></pre></div>
+    </article>
+    <article class="block bridge" id="h-next">
+      <div class="bh"><span class="n">B8</span><h3>Up next</h3><span class="chip c-t3">Tier 3 · Library</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Up next card: next, following up on past-due invoices.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none to make. Icon and card are built into the block.</p>
+      <p class="why">Same settings as every lesson in Course 1, so learners recognize it.</p>
+      <div class="codewrap"><pre><code>[Custom HTML block - library: End of Lesson: Up Next]
+Card settings: Style = Up next card ·
+Icon = Arrow down · Entrance = Rise ·
+Pointer = Chevron · Label ON · Heading ON
+
+label:   Lesson complete
+heading: Up next
+message:
+You can handle the calls. In the next lesson,
+flip it around: reach out to clients who are
+past due.</code></pre></div>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="p-pastdue" data-tab="Past-due invoices" data-num="2.4">
+  <div class="pagehead">
+    <span class="loc">HOW CLIENTS PAY · Lesson 4</span>
+    <h2>How do I follow up on past-due invoices?</h2>
+    <p>About 4 minutes. Proactive use, and Bryan's top use to highlight. This is the course's signature moment.</p>
+  </div>
+  <div class="stack">
+    <article class="block" id="p-atb">
+      <div class="bh"><span class="n">B1</span><h3>Work the ATB</h3><span class="chip c-t1">Tier 1</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Short intro: once a month, review your ATB (the report that shows which clients are past due), then email their past-due invoices from Billtrust. It points to Customer Service Basics for the follow-up timeline.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> an illustration of an Admin at a desk with a short report and a few red "past due" flags.</p>
+      <p class="why">Defines ATB on first use. The ATB comes from Power BI (Course 4), and the 30 / 45–60 / 90+ day follow-up steps are already in Customer Service Basics ("How do I handle aging accounts?"), so this block points to both instead of re-teaching.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Work the ATB
+
+[Tagline - Font: TBD - Size: TBD]
+Your monthly power move.
+
+[Body text - Font: TBD - Size: TBD]
+Each month, review your ATB (Aged Trial
+Balance). It's the report that shows which
+clients are past due. You'll learn more about
+it in the Power BI course.
+
+Then follow up. For the timeline (30, 45–60,
+and 90+ days past due), see How do I handle
+aging accounts? in Customer Service Basics.</code></pre></div>
+    </article>
+    <article class="block" id="p-slider">
+      <div class="bh"><span class="n">B2</span><h3>The old way vs. the Billtrust way</h3><span class="chip c-t3">Tier 3 · Before / After Slider</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Signature moment: a before/after slider. Left: the old way, with printed invoices, envelopes, stamps, and a scanner piled on a desk. Drag to reveal the right: the same desk with one laptop and an "Email" button. Captions name the steps on each side.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> <b>two matching illustrations (AI or designer), same desk, same angle:</b> (1) Before: stacks of printed invoices, envelopes, a roll of stamps, a scanner. (2) After: a clean desk, a laptop showing Billtrust with "Email" highlighted. Add the crossed-out stamp from the thumbnail.</p>
+      <p class="why">Bryan: "Instead of printing, mailing, and scanning invoices, they open the account in Billtrust, select the invoices, hit Email, enter the address, and send." It's a real before and after, the same pattern as the leaf slider that landed so well, and it's the clearest picture of why we push Billtrust.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+The old way vs. the Billtrust way
+
+[Instruction - Font: TBD - Size: TBD]
+Drag the slider to compare.
+
+[Custom HTML block - library: Before / After Slider]
+Left label: The old way
+Left image: desk piled with printed invoices,
+envelopes, and stamps
+Right label: The Billtrust way
+Right image: the same desk, one laptop,
+"Email" highlighted
+
+[Body text - Font: TBD - Size: TBD]
+The old way: print the invoices, mail them,
+and scan them.
+The Billtrust way: select the invoices, hit
+Email, and send.</code></pre></div>
+    </article>
+    <article class="block" id="p-steps">
+      <div class="bh"><span class="n">B3</span><h3>Email past-due invoices from Billtrust</h3><span class="chip c-t2">Tier 2 · Process</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Step-by-step slides with marked-up screenshots: open the account, select the past-due invoices, hit Email, enter the address, and send.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> <b>screenshots (Bryan), marked up:</b> the account with invoices selected, the Email button, the email form with the address field.</p>
+      <p class="why">Bryan's exact steps, in the same Process format as Course 1.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Email past-due invoices
+
+[Instruction - Font: TBD - Size: TBD]
+Click the side arrows to navigate through the
+steps below. Click to zoom in on the visuals.
+
+[Process block - intro slide]
+TITLE: A few clicks, no envelopes
+PARAGRAPH:
+Found a past-due client on your ATB? Send
+their invoices in a few clicks.
+BUTTON: START (Rise default)
+
+[Step 1]
+TITLE: Open the account
+IMAGE: client account in Billtrust
+PARAGRAPH: Open the client's account in
+Billtrust.
+
+[Step 2]
+TITLE: Select the invoices
+IMAGE: past-due invoices checked
+PARAGRAPH: Select the past-due invoices.
+
+[Step 3]
+TITLE: Hit Email
+IMAGE: Email button highlighted
+PARAGRAPH: Select Email.
+
+[Step 4]
+TITLE: Send it
+IMAGE: email form, address field highlighted
+PARAGRAPH: Enter the client's email address
+and send. <span class="tbc">[TBC with Bryan: does the email
+include a payment link?]</span>
+
+[Summary slide]
+TITLE: Sent. No stamp.
+PARAGRAPH: Do this for each past-due client on
+your ATB.</code></pre></div>
+    </article>
+    <article class="block chg" id="p-kc">
+      <div class="bh"><span class="n">B4</span><h3>Knowledge Check: ATB day</h3><span class="chip c-t2">Tier 2 · Multiple choice</span><span class="chip c-must">Must-know</span></div>
+      <div class="chgbox" id="p-kc-box"><div class="chg-h"><span class="act a-edit">EDIT TEXT</span><span class="chg-when">Changed Dec 18</span></div><p class="chg-todo"><b>In Rise:</b> Shorten the correct feedback to <b>"That's the one! A few clicks and they're on their way."</b></p><div class="diff"><div class="d-old"><span class="d-lbl">Before</span><pre>That&#x27;s the one! A few clicks and they&#x27;re on their way, with the client&#x27;s current balance.</pre></div><div class="d-new"><span class="d-lbl">After</span><pre>That&#x27;s the one! A few clicks and they&#x27;re on their way.</pre></div></div><p class="chg-src"><b>Why:</b> Clean read-through (Dec 18): "with the client's current balance" isn't something Bryan said, so it's out until he confirms.</p></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+One question: it's ATB day and a client is past due on two invoices. Learners pick emailing them from Billtrust over printing and mailing, or sending copies from NBS.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none.</p>
+      <p class="why">The wrong answers are real habits: the old print-and-mail way, and pulling copies from NBS (which Course 1 warned against). It ties the two courses together.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Knowledge Check
+
+[Instruction - Font: TBD - Size: TBD]
+Choose the best answer.
+
+[Multiple choice - Font: TBD - Size: TBD]
+It's ATB day. A client is past due on two
+invoices. What's the best way to send them?
+
+A) Print both, mail them, and scan a copy for
+   your records
+B) Open the account in Billtrust, select both
+   invoices, and hit Email ✓
+C) Save both invoices from NBS and email them
+   yourself
+
+SUBMIT
+
+Feedback (correct):
+That's the one! A few clicks and they're on
+their way.
+
+Feedback (incorrect):
+Not quite. Printing and mailing is the old
+way, and NBS only has older versions of
+invoices. Email them straight from Billtrust.</code></pre></div>
+    </article>
+    <article class="block bridge" id="p-next">
+      <div class="bh"><span class="n">B5</span><h3>Up next</h3><span class="chip c-t3">Tier 3 · Library</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Up next card: next, taking deposits.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none to make. Icon and card are built into the block.</p>
+      <p class="why">Same settings as every lesson in Course 1, so learners recognize it.</p>
+      <div class="codewrap"><pre><code>[Custom HTML block - library: End of Lesson: Up Next]
+Card settings: Style = Up next card ·
+Icon = Arrow down · Entrance = Rise ·
+Pointer = Chevron · Label ON · Heading ON
+
+label:   Lesson complete
+heading: Up next
+message:
+Past-due invoices, handled. In the last
+lesson, learn how to take a deposit before the
+work even starts.</code></pre></div>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="p-deposit" data-tab="Deposits" data-num="2.5">
+  <div class="pagehead">
+    <span class="loc">HOW CLIENTS PAY · Lesson 5</span>
+    <h2>How do I take a deposit?</h2>
+    <p>About 4 minutes. A short lesson on deposits, then the course's practice scenario, which pulls the whole course together (same spot as Course 1's scenario).</p>
+  </div>
+  <div class="stack">
+    <article class="block" id="d-myth">
+      <div class="bh"><span class="n">B1</span><h3>Myth: no invoice, no payment</h3><span class="chip c-t3">Tier 3 · Scratch Card Reveal</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+A quick scratch card: "Can you take a payment before there's an invoice?" Learners scratch to reveal: yes, that's a deposit. Then one line on when deposits happen.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none to make. Built into the block.</p>
+      <p class="why">Customer Service Basics tests this exact myth ("You cannot accept a pre-payment because there would be no invoice number"). A scratch-off makes the "wait, really?" moment physical and quick.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Money up front
+
+[Tagline - Font: TBD - Size: TBD]
+Yes, before there's an invoice.
+
+[Custom HTML block - library: Scratch Card Reveal]
+Card front: Can you take a payment before
+there's an invoice?
+Hidden answer: Yes! That's a deposit. Take it
+in Billtrust with a credit card.
+
+[Body text - Font: TBD - Size: TBD]
+Some jobs need a deposit before the work
+starts. Take it in Billtrust with a credit
+card.</code></pre></div>
+    </article>
+    <article class="block" id="d-steps">
+      <div class="bh"><span class="n">B2</span><h3>Take a deposit</h3><span class="chip c-t2">Tier 2 · Process</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Step-by-step slides with marked-up screenshots of taking a deposit by credit card in Billtrust. Steps are TBC with Bryan.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> <b>screenshots (Bryan), marked up:</b> the deposit form in Billtrust, one per step.</p>
+      <p class="why">Same Process format as the payment steps. Deposits aren't on the Program Map Banner, so this is the program's one place to teach them (program rule). How deposits get applied later belongs in Oracle – Receipts.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Take a deposit
+
+[Instruction - Font: TBD - Size: TBD]
+Click the side arrows to navigate through the
+steps below. Click to zoom in on the visuals.
+
+[Process block - intro slide]
+TITLE: Deposit, step by step
+PARAGRAPH: Here's how to take a deposit by
+credit card. <span class="tbc">[TBC with Bryan: all steps]</span>
+BUTTON: START (Rise default)
+
+[Step 1]
+TITLE: <span class="tbc">[TBC with Bryan]</span>
+IMAGE: <span class="tbc">[TBC with Bryan]</span>
+PARAGRAPH: <span class="tbc">[TBC with Bryan]</span>
+
+[Step 2]
+TITLE: <span class="tbc">[TBC with Bryan]</span>
+IMAGE: <span class="tbc">[TBC with Bryan]</span>
+PARAGRAPH: <span class="tbc">[TBC with Bryan]</span>
+
+[Step 3]
+TITLE: <span class="tbc">[TBC with Bryan]</span>
+IMAGE: <span class="tbc">[TBC with Bryan]</span>
+PARAGRAPH: <span class="tbc">[TBC with Bryan]</span>
+
+[Summary slide]
+TITLE: Deposit taken
+PARAGRAPH: You'll see how deposits are applied
+to the invoice later, in Oracle – Receipts.
+<span class="tbc">[TBC with Bryan]</span></code></pre></div>
+    </article>
+    <article class="block" id="d-chat">
+      <div class="bh"><span class="n">B3</span><h3>Practice client scenario</h3><span class="chip c-t3">Tier 3 · Chat Scenario Simulator</span><span class="chip c-must">Must-know</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+A texting-style chat with one client, Mr. Hayes. In one call he wants to pay by card, stop calling every month, pay a deposit, and check what he owes. Learners pick one of two replies at each of 4 turns; a coaching note after each pick explains the Billtrust side.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none needed. The phone frame is built into the block.</p>
+      <p class="why">Same block and format as Course 1 (Follow-ups on, msg = 4, replies = 2, coaching notifications). Every wrong answer is something a polite Admin might really say: "mail a check," "just call us," "wait until it's invoiced," "I'll call you back." Replies never say "Billtrust" (clients don't know the name); the coaching does. The right answer alternates first and second. New one-off client and invoice: <b>Mr. Hayes, invoice 427</b> (logged in the Program Map).</p>
+      <p class="why"><b>Readable version (for Bryan and Erin to check)</b></p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Practice client scenario
+
+[Body text - Font: TBD - Size: TBD]
+Put it all together. Mr. Hayes is calling
+about his invoice.
+
+[Custom HTML block - library: Chat Scenario Simulator]
+Gallery settings: Follow-ups ON · Messages
+(msg) = 4 · Replies = 2
+Contact name: Mr. Hayes · Status: none
+
+----------------------------------------
+TURN 1
+Mr. Hayes:
+"Hi! I just got invoice 427. Can I pay it over
+the phone with my card?"
+
+✓ "Of course! I can take that for you right
+  now."
+  He replies: "Great, I've got my card right
+  here."
+  Coaching: Right. Take it in Billtrust with
+  the payment form. Search his account by
+  account number.
+
+✗ "We don't take cards over the phone, but you
+  can mail us a check."
+  He replies: "Mail a check? I was hoping to
+  get this done today."
+  Coaching: You can take card payments over
+  the phone in Billtrust. No need to send him
+  to the mailbox.
+
+----------------------------------------
+TURN 2
+Mr. Hayes:
+"Is there a way I don't have to call every
+month?"
+
+✗ "Just call us whenever you get a bill. We're
+  always happy to help."
+  He replies: "That's nice, but I'd rather not
+  have to think about it."
+  Coaching: Help him register on Bartlett.com
+  and set up automatic payments, so new
+  invoices get paid without a call.
+
+✓ "Yes! If you register online at
+  Bartlett.com, you can set up automatic
+  payments."
+  He replies: "Perfect. I'll do that tonight."
+  Coaching: Automatic payments in Billtrust
+  mean no more monthly calls. If he gets
+  stuck, you can help him register.
+
+----------------------------------------
+TURN 3
+Mr. Hayes:
+"Also, my rep said the oak job needs a
+deposit. Can I pay that now too?"
+
+✓ "Yes, I can take the deposit on your card
+  right now."
+  He replies: "Great, let's do it."
+  Coaching: Deposits go through Billtrust with
+  a credit card, even before there's an
+  invoice.
+
+✗ "We'll need to wait until that job is
+  invoiced."
+  He replies: "Oh. My rep said to pay it now
+  so you can get me on the schedule."
+  Coaching: You can take a deposit before
+  there's an invoice. That's what deposits are
+  for.
+
+----------------------------------------
+TURN 4
+Mr. Hayes:
+"Last thing. Do I owe anything else?"
+
+✗ "Let me look through your invoices and call
+  you back."
+  He replies: "Call me back? I'm on the phone
+  with you now."
+  Coaching: Check his open balances in
+  Billtrust. Everything he owes is on one
+  screen.
+
+✓ "Let me check your account. You're all paid
+  up after today!"
+  He replies: "Fantastic. Thanks for making
+  this so easy."
+  Coaching: Open balances in Billtrust show
+  everything he owes at a glance.
+
+----------------------------------------
+END
+Badge: Exceptional customer service!
+Feedback: You took his payment, set him up to
+pay online, took the deposit, and checked his
+balance, all in one call. Mr. Hayes hung up
+happy.</code></pre></div>
+      <p class="why"><b>Paste-ready TEXT for the block (replace the block's whole var TEXT = {…}; section)</b></p>
+      <div class="codewrap"><pre><code>var TEXT = {
+  contactName: "Mr. Hayes",
+  contactStatus: "",
+  blockInstruction: 'Tap to read the messages, then choose your reply.',
+  tapHint: 'Tap to respond',
+  coachRight: "Good answer",
+  coachWrong: "Not quite",
+  coachTime: "now",
+  continueHint: "Tap to continue",
+  questions: [
+    {
+      messages: [
+        "Hi! I just got invoice 427. Can I pay it over the phone with my card?"
+      ],
+      choices: [
+        {text:"Of course! I can take that for you right now.", correct:true, reply:"Great, I've got my card right here.", feedback:"Right. Take it in Billtrust with the payment form. Search his account by account number."},
+        {text:"We don't take cards over the phone, but you can mail us a check.", correct:false, reply:"Mail a check? I was hoping to get this done today.", feedback:"You can take card payments over the phone in Billtrust. No need to send him to the mailbox."}
+      ]
+    },
+    {
+      messages: [
+        "Is there a way I don't have to call every month?"
+      ],
+      choices: [
+        {text:"Just call us whenever you get a bill. We're always happy to help.", correct:false, reply:"That's nice, but I'd rather not have to think about it.", feedback:"Help him register on Bartlett.com and set up automatic payments, so new invoices get paid without a call."},
+        {text:"Yes! If you register online at Bartlett.com, you can set up automatic payments.", correct:true, reply:"Perfect. I'll do that tonight.", feedback:"Automatic payments in Billtrust mean no more monthly calls. If he gets stuck, you can help him register."}
+      ]
+    },
+    {
+      messages: [
+        "Also, my rep said the oak job needs a deposit. Can I pay that now too?"
+      ],
+      choices: [
+        {text:"Yes, I can take the deposit on your card right now.", correct:true, reply:"Great, let's do it.", feedback:"Deposits go through Billtrust with a credit card, even before there's an invoice."},
+        {text:"We'll need to wait until that job is invoiced.", correct:false, reply:"Oh. My rep said to pay it now so you can get me on the schedule.", feedback:"You can take a deposit before there's an invoice. That's what deposits are for."}
+      ]
+    },
+    {
+      messages: [
+        "Last thing. Do I owe anything else?"
+      ],
+      choices: [
+        {text:"Let me look through your invoices and call you back.", correct:false, reply:"Call me back? I'm on the phone with you now.", feedback:"Check his open balances in Billtrust. Everything he owes is on one screen."},
+        {text:"Let me check your account. You're all paid up after today!", correct:true, reply:"Fantastic. Thanks for making this so easy.", feedback:"Open balances in Billtrust show everything he owes at a glance."}
+      ]
+    }
+  ],
+  correctBadge: "Exceptional customer service!",
+  correctFeedback: "You took his payment, set him up to pay online, took the deposit, and checked his balance, all in one call. Mr. Hayes hung up happy."
+};</code></pre></div>
+    </article>
+    <article class="block bridge" id="d-last">
+      <div class="bh"><span class="n">B4</span><h3>Last Up next: on to the finish</h3><span class="chip c-t3">Tier 3 · Library</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+A finish-line card that closes the last lesson: that's Billtrust, and the next page wraps up the course and gives credit.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none to make. Built into the block.</p>
+      <p class="why">Same settings as Course 1's last lesson (program rule), so every course ends the same way.</p>
+      <div class="codewrap"><pre><code>[Custom HTML block - library: End of Lesson: Up Next]
+Card settings: Style = Finish line ·
+Icon = Flag · Entrance = Pop ·
+Pointer = Chevron · Label ON · Heading ON
+
+label:   Last lesson complete
+heading: Next stop: the finish line
+message:
+That's Billtrust, from phone payments to past-
+due follow-ups. Continue to wrap up the course
+and get your credit.</code></pre></div>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="p-moving" data-tab="Moving on" data-num="3.1">
+  <div class="pagehead">
+    <span class="loc">MOVING ON · Lesson 1</span>
+    <h2>Moving on</h2>
+    <p>Same template as Course 1: the story hand-off, then the completion block with its own title and joke.</p>
+  </div>
+  <div class="stack">
+    <article class="block" id="m-next">
+      <div class="bh"><span class="n">B1</span><h3>Next course</h3><span class="chip c-t1">Tier 1</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Wrap-up that hands off to the next course, Oracle – Receipts, and the next part of the story: recording the payment.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> the course thumbnail for Oracle – Receipts (check stamped PAID), once it exists.</p>
+      <p class="why">Uses the bridge line from the program outline: "To research what happened in Billtrust, or payments made other ways, use Oracle – Receipts and Billing." Swap in Course 3's fun title once it's set.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Next course
+
+[Body text - Font: TBD - Size: TBD]
+The client paid. The next part of the story:
+recording the payment.
+
+In the next course, Oracle – Receipts, learn
+how to research any payment, made in
+Billtrust, by check, or any other way.</code></pre></div>
+    </article>
+    <article class="block" id="m-complete">
+      <div class="bh"><span class="n">B2</span><h3>Course complete</h3><span class="chip c-t1">Tier 1</span></div>
+      <div class="concept"><div class="concept-h">Concept blurb · paste this in place of the block for review</div><div class="codewrap"><pre><code>[Concept note - for review]
+Course complete message with its own title and a light joke, then the Get Credit button.</code></pre></div></div>
+      <p class="why gfx"><b>Graphic:</b> none.</p>
+      <p class="why">Each course gets its own completion title and joke (program rule). "Paid in full" closes the story: the invoice from Course 1 is now paid.</p>
+      <div class="codewrap"><pre><code>[H2 - Font: TBD - Size: TBD]
+Paid in full
+
+[Tagline - Font: TBD - Size: TBD]
+Course complete
+
+[Body text - Font: TBD - Size: TBD]
+Nice job! You have completed the course. Now
+go email those past-due invoices. Your stamps
+can retire.
+
+Click "Get Credit" button to complete the
+training and return to Acorn Learning!
+
+[Button]
+GET CREDIT!</code></pre></div>
+    </article>
+  </div>
+</section>
+<section class="page" id="p-sme" data-tab="SME asks" data-num="To do">
+  <div class="pagehead">
+    <span class="loc">Not a Rise page · send to SMEs</span>
+    <h2>SME asks and open questions</h2>
+    <p>First pass, Dec 15. Bryan is the Billtrust SME; Erin leads and covers the region questions.</p>
+  </div>
+  <div class="stack">
+    <article class="block" id="sme-0">
+      <div class="bh"><h3>Screenshots (Bryan)</h3></div>
+      <p class="why">Clean + marked-up versions, same as Course 1. Client details blurred or swapped.</p>
+      <div class="tablewrap"><table><thead><tr><th>Ask</th><th>Used in</th><th>Status</th></tr></thead><tbody><tr><td>Bartlett.com bill pay page (where clients register / log in)</td><td>Lesson 2 · Lesson 3</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>A client's account page in Billtrust, showing open balances, Pay, automatic payments, Email, notification settings</td><td>Lesson 3 labeled graphic</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>Taking a payment over the phone, each step</td><td>Lesson 3 Process</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>Emailing past-due invoices, each step</td><td>Lesson 4 Process</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>Taking a deposit by credit card, each step</td><td>Lesson 5 Process</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr></tbody></table></div>
+    </article>
+    <article class="block" id="sme-1">
+      <div class="bh"><h3>Content questions (Bryan)</h3></div>
+      <div class="tablewrap"><table><thead><tr><th>Ask</th><th>Used in</th><th>Status</th></tr></thead><tbody><tr><td>What do clients call it: Billtrust, Bartlett Bill Pay, or their online Bartlett account?</td><td>Lesson 2 · scenario wording</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>Best way to find a client's account: account number? (Basics says so)</td><td>Lesson 3</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>Exact steps to take a phone payment, and what the client gets after (receipt, confirmation number?)</td><td>Lesson 3 Process</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>How automatic payments work, and can Admins set them up for a client?</td><td>Lessons 2–3</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>When you sign in as a client: what can and can't you change? (Basics has two different true/false answers)</td><td>Lesson 3</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>Does an emailed invoice always include the one-time payment link?</td><td>Lessons 3–4</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>Course 1 teaches "copies and reprints MUST come from Oracle." Is emailing an invoice from Billtrust OK too? (Billtrust gets the same PDF from Oracle.) If not, Lessons 3–4 need to change.</td><td>Lessons 3–4 · Course 1</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>Deposit steps, and how the deposit is matched to the invoice later</td><td>Lesson 5 · Oracle – Receipts</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>OK to define EFT and ACH as "money moved straight from the client's bank"?</td><td>Lesson 1</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr></tbody></table></div>
+    </article>
+    <article class="block" id="sme-2">
+      <div class="bh"><h3>Region questions (Erin)</h3></div>
+      <div class="tablewrap"><table><thead><tr><th>Ask</th><th>Used in</th><th>Status</th></tr></thead><tbody><tr><td>Canada: the exact differences (which payment option is missing, the toggle, the log-in)</td><td>Lesson 3 US / Canada tabs</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>UK/IRE: should UK/IRE Admins take this course at all, or skip it for now?</td><td>Course card · Learning outcomes</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>UK/IRE: confirm Worldpay is how they take card payments today</td><td>Learning outcomes note</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr><tr><td>Which other steps in the program differ for North America vs. UK/IRE? (so we can plan region tags early)</td><td>Program-wide</td><td>&lt;span class="act a-wait"&gt;Waiting&lt;/span&gt;</td></tr></tbody></table></div>
+    </article>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+  var pages = Array.prototype.slice.call(document.querySelectorAll('section.page'));
+  var list = document.getElementById('tablist');
+  pages.forEach(function(p){
+    var b = document.createElement('button');
+    b.className = 'tab'; b.type = 'button';
+    b.setAttribute('role','tab'); b.id = 'tab-' + p.id;
+    b.setAttribute('aria-controls', p.id);
+    b.innerHTML = '<small>' + p.dataset.num + '</small>' + p.dataset.tab + '<span class="cnt" title="Changes still to do" hidden></span>';
+    b.addEventListener('click', function(){ show(p.id, true); });
+    list.appendChild(b);
+    p.setAttribute('role','tabpanel');
+  });
+  function show(id, push){
+    var found = pages.some(function(p){ return p.id === id; });
+    if (!found) id = pages[0].id;
+    pages.forEach(function(p){
+      var on = p.id === id;
+      p.classList.toggle('active', on);
+      var t = document.getElementById('tab-' + p.id);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on && t.scrollIntoView) { try { t.scrollIntoView({block:'nearest', inline:'nearest'}); } catch(e){} }
+    });
+    if (push) { try { history.replaceState(null, '', '#' + id); } catch(e){} window.scrollTo(0,0); }
+  }
+  window.addEventListener('hashchange', function(){ show(location.hash.slice(1), false); });
+  document.querySelectorAll('a.statlink').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); show(a.dataset.page, true); }); });
+  var tog = document.getElementById('onlyChanges');
+  if (tog) tog.addEventListener('change', function(){ document.body.classList.toggle('only-changes', tog.checked); });
+  document.querySelectorAll('.block.chg').forEach(function(blk){
+    var bh = blk.querySelector('.bh'), box = blk.querySelector(':scope > .chgbox');
+    if (!bh || !box) return;
+    var acts = [].map.call(box.querySelectorAll('.chg-h .act'), function(x){ return x.textContent.trim(); });
+    var m = document.createElement('button'); m.type = 'button'; m.className = 'chgmark';
+    m.title = 'Show or hide what changed';
+    m.textContent = '\u25B8 ' + (acts.join(' \u00B7 ') || 'Changed');
+    m.addEventListener('click', function(){ var o = blk.classList.toggle('open-chg'); var t = (o ? '\u25BE ' : '\u25B8 ') + (acts.join(' \u00B7 ') || 'Changed'); if (blk.classList.contains('is-done')) { m.dataset.prev = t; } else { m.textContent = t; } });
+    bh.appendChild(m);
+  });
+  var hn = document.getElementById('hideChgNotes'), HNKEY = 'howclientspay-hide-chgnotes', hnOn = true;
+  try { var v2 = localStorage.getItem(HNKEY); if (v2 !== null) hnOn = v2 === '1'; } catch(e){}
+  if (hn) {
+    hn.checked = hnOn; document.body.classList.toggle('no-chgnotes', hnOn);
+    hn.addEventListener('change', function(){
+      document.body.classList.toggle('no-chgnotes', hn.checked);
+      try { localStorage.setItem(HNKEY, hn.checked ? '1' : '0'); } catch(e){}
+    });
+  }
+  var hc = document.getElementById('hideConcepts'), HCKEY = 'howclientspay-hide-concepts', hcOn = false;
+  try { var v = localStorage.getItem(HCKEY); if (v !== null) hcOn = v === '1'; } catch(e){}
+  if (hc) {
+    hc.checked = hcOn; document.body.classList.toggle('no-concepts', hcOn);
+    hc.addEventListener('change', function(){
+      document.body.classList.toggle('no-concepts', hc.checked);
+      try { localStorage.setItem(HCKEY, hc.checked ? '1' : '0'); } catch(e){}
+    });
+  }
+  document.querySelectorAll('a.jump').forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      show(a.dataset.page, true);
+      var el = document.getElementById(a.dataset.block);
+      if (el) { setTimeout(function(){ try { el.scrollIntoView({block:'start', behavior:'smooth'}); } catch(x){ el.scrollIntoView(); } }, 30); }
+    });
+  });
+  var KEY = 'howclientspay-done';
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ done = {}; }
+  var tracked = {}, rowsByBlock = {};
+  document.querySelectorAll('#p-changes tr').forEach(function(tr){
+    var cb = tr.querySelector('input[data-done]'); if (!cb) return;
+    tracked[cb.dataset.done] = true;
+    var j = tr.querySelector('a.jump'); var bid = (j && j.dataset.block) || cb.dataset.done;
+    (rowsByBlock[bid] = rowsByBlock[bid] || []).push(cb.dataset.done);
+  });
+  function blockOpen(bid){ return (rowsByBlock[bid] || []).filter(function(r){ return !done[r]; }).length; }
+  function blockDone(bid){ var r = rowsByBlock[bid]; return !!(r && r.length && !blockOpen(bid)); }
+  function lastDate(bid){ var r = rowsByBlock[bid] || [], best = null; r.forEach(function(k){ if (typeof done[k] === 'string' && (!best || done[k] > best)) best = done[k]; }); return best || true; }
+  function fmtDate(v){
+    if (typeof v !== 'string') return 'Done';
+    var d = new Date(v); if (isNaN(d)) return 'Done';
+    return 'Done ' + d.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+  }
+  function refresh(){
+    pages.forEach(function(p){
+      var t = document.getElementById('tab-' + p.id), c = t && t.querySelector('.cnt');
+      if (!c) return;
+      var n;
+      if (p.id === 'p-changes') {
+        n = [].filter.call(p.querySelectorAll('input[data-done]'), function(cb){ return !done[cb.dataset.done]; }).length;
+      } else {
+        n = 0; [].forEach.call(p.querySelectorAll('.block.chg'), function(b){ n += blockOpen(b.id); });
+      }
+      c.textContent = n; c.hidden = !n;
+    });
+    document.querySelectorAll('.block.chg').forEach(function(b){
+      var isDone = blockDone(b.id);
+      b.classList.toggle('is-done', isDone);
+      var m = b.querySelector('.chgmark');
+      if (m) { if (isDone) { m.dataset.prev = m.dataset.prev || m.textContent; m.textContent = '\u2713 ' + fmtDate(lastDate(b.id)) + ' in Rise'; } else if (m.dataset.prev) { m.textContent = m.dataset.prev; delete m.dataset.prev; } }
+    });
+    var oc = document.getElementById('openCount');
+    if (oc) { var all = Object.keys(tracked), left = all.filter(function(k){ return !done[k]; }).length; oc.textContent = left + ' of ' + all.length + ' still to do.'; }
+  }
+  document.querySelectorAll('input[data-done]').forEach(function(cb){
+    var id = cb.dataset.done, row = cb.closest('tr');
+    var stamp = document.createElement('span'); stamp.className = 'done-date';
+    if (row && cb.parentNode) cb.parentNode.appendChild(stamp);
+    function paint(){ cb.checked = !!done[id]; if (row) row.classList.toggle('is-done', cb.checked); stamp.textContent = cb.checked ? fmtDate(done[id]) : ''; }
+    paint();
+    cb.addEventListener('change', function(){
+      if (cb.checked) done[id] = new Date().toISOString(); else delete done[id];
+      paint();
+      try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){}
+      refresh();
+    });
+  });
+  var hdr = document.getElementById('hideDoneRows');
+  if (hdr) {
+    try { hdr.checked = localStorage.getItem(KEY + '-hide') === '1'; } catch(e){}
+    document.body.classList.toggle('hide-done-rows', hdr.checked);
+    hdr.addEventListener('change', function(){ document.body.classList.toggle('hide-done-rows', hdr.checked); try { localStorage.setItem(KEY + '-hide', hdr.checked ? '1' : '0'); } catch(e){} });
+  }
+  refresh();
+  show(location.hash.slice(1), false);
+
+  document.querySelectorAll('.codewrap').forEach(function(w){
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'copy'; btn.textContent = 'Copy';
+    btn.addEventListener('click', function(){
+      var text = w.querySelector('code').innerText;
+      var done = function(){ btn.textContent = 'Copied'; btn.classList.add('done');
+        setTimeout(function(){ btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1400); };
+      try {
+        navigator.clipboard.writeText(text).then(done, function(){ btn.textContent = 'Select & copy'; });
+      } catch(e){ btn.textContent = 'Select & copy'; }
+    });
+    w.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>
