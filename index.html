@@ -9088,7 +9088,7 @@ var TEXT = {
       bullets: [
         { text: "Open the client's account in Client Connect." },
         { text: "Check if they're Enrolled or Not Enrolled. That decides your steps." },
-        { text: "Not enrolled? Ask: \u201cCould I enroll you in a secure account?\u201d If they'd rather not, take a single payment." },
+        { text: "Not enrolled? Ask: \u201cCould I enroll you in a secure account?\u201d If they'd rather not, take a single payment with Accept Payment." },
         { text: "When it's paid, print the confirmation as a PDF and upload it to the Contact Log." }
       ],
       note: "",
@@ -9100,18 +9100,17 @@ var TEXT = {
       icon: "leaf",
       label: "Canada",
       diffLabel: "Different in Canada",
-      diffIntro: "Billtrust works almost the same in Canada. Watch for the highlighted steps.",
+      diffIntro: "Billtrust works almost the same in Canada. Watch for the highlighted step.",
       title: "Quick refresher: phone payments",
       body: "You learned this in Customer Service Basics. The short version:",
       bullets: [
         { text: "Open the client's account in Client Connect." },
-        { text: "Switch the toggle to Canada first.", differs: true },
         { text: "Check if they're Enrolled or Not Enrolled. That decides your steps." },
-        { text: "Not enrolled? Ask: \u201cCould I enroll you in a secure account?\u201d If they'd rather not, take a single payment." },
-        { text: "One of the 3 ways to take a payment isn't available in Canada.", differs: true },
+        { text: "Not enrolled? Ask: \u201cCould I enroll you in a secure account?\u201d" },
+        { text: "Doesn't want an account? You can't take a single payment in Canada. [TBC with Erin: what to do instead]", differs: true },
         { text: "When it's paid, print the confirmation as a PDF and upload it to the Contact Log." }
       ],
-      note: "The online account log-in looks a little different in Canada.",
+      note: "",
       // url: Take Client Payments over the Phone Visual Guide
       button: { lead: "For more info, check the guide:", text: "Client Payments over the Phone", url: "" }
     },
